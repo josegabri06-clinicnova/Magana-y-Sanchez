@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faeadb">
+<link rel="icon" href="/monograma.png">
+<link rel="apple-touch-icon" href="/monograma.png">
+<title>Magaña y Sánchez</title>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<div class="lateral no-imprimir">
+  <a class="logo" href="#inicio"><img src="/monograma-limpio.png" alt=""><b>Magaña y Sánchez</b></a>
+  <nav id="menu" aria-label="Secciones"></nav>
+  <div class="demo"><small>Datos de ejemplo</small><button type="button" id="reiniciar">Reiniciar demo</button></div>
+</div>
+<main>
+<div class="marca-movil no-imprimir"><img src="/monograma-limpio.png" alt=""><b>Magaña y Sánchez</b><span class="aviso-demo">Demo</span></div>
+<div id="v-panel"></div>
+
+<div id="v-disenar" hidden>
+  <div class="asistente-cabecera no-imprimir">
+    <div><h1 id="titulo-asistente">Nuevo diseño</h1><p id="paso-texto"></p></div>
+    <ol id="pasos" class="pasos"></ol>
+  </div>
+
+  <section class="paso activo" data-paso="1">
+    <form id="form">
+      <div class="encargo">
+        <div class="caja">
+          <h2>El mueble</h2>
+          <div class="tipos" role="radiogroup" aria-label="Tipo de mueble">
+            <label class="opcion"><input type="radio" name="tipo" value="armario" checked><span><i data-tipo="armario"></i>Armario</span></label>
+            <label class="opcion"><input type="radio" name="tipo" value="estanteria"><span><i data-tipo="estanteria"></i>Estantería</span></label>
+            <label class="opcion"><input type="radio" name="tipo" value="mueble_bajo"><span><i data-tipo="mueble_bajo"></i>Mueble bajo</span></label>
+          </div>
+          <div class="tres medidas">
+            <label>Ancho<span class="unidad"><input name="ancho" type="number" inputmode="numeric" value="1800" min="300" max="5000" required><em>mm</em></span></label>
+            <label>Alto<span class="unidad"><input name="alto" type="number" inputmode="numeric" value="2400" min="300" max="3000" required><em>mm</em></span></label>
+            <label>Fondo<span class="unidad"><input name="fondo" type="number" inputmode="numeric" value="600" min="200" max="900" required><em>mm</em></span></label>
+          </div>
+          <p class="rotulo">Acabado</p>
+          <div id="materiales" class="chips" role="radiogroup" aria-label="Acabado"></div>
+          <p class="rotulo">Estilo</p>
+          <div id="estilos" class="chips" role="radiogroup" aria-label="Estilo"></div>
+        </div>
+        <div class="caja">
+          <h2>El cliente</h2>
+          <label>¿Qué necesita?<textarea name="notas" rows="3" maxlength="600" placeholder="Ropa larga, tres cajones, maletero arriba…"></textarea></label>
+          <label class="subir"><input id="foto" type="file" accept="image/*"><span><b>Añadir foto de la estancia</b><small>Opcional · para la imagen realista</small></span></label>
+          <div id="bloque-foto" hidden>
+            <img id="vista-foto" alt="Foto de la estancia">
+            <label class="casilla"><input id="permiso" type="checkbox"> Tengo permiso para usar esta foto (sin caras ni documentos)</label>
+          </div>
+          <details class="avanzado"><summary>Opciones de taller</summary>
+            <p class="rotulo">Tableros (mm)</p>
+            <div class="tres">
+              <label>Grosor<input name="grosor" type="number" value="19" min="12" max="40" step="any"></label>
+              <label>Trasera<input name="trasera" type="number" value="8" min="3" max="19" step="any"></label>
+              <label>Zócalo<input name="zocalo" type="number" value="80" min="0" max="200"></label>
+              <label>Largo<input data-tablero="largo" type="number" value="2440" min="600" max="4200"></label>
+              <label>Ancho<input data-tablero="ancho" type="number" value="1220" min="600" max="2200"></label>
+              <label>Sierra<input data-tablero="sierra" type="number" value="4" min="0" max="10" step="any"></label>
+            </div>
+            <label class="casilla"><input data-tablero="veta" type="checkbox" checked> Respetar la veta al cortar</label>
+            <p class="rotulo">Precios (€) · valores de ejemplo</p>
+            <div id="precios" class="tres"></div>
+            <div id="bloque-ia" hidden><p class="rotulo">Inteligencias artificiales</p><div id="proveedores"></div></div>
+          </details>
+        </div>
+      </div>
+      <div class="acciones-paso"><span></span><button id="generar">Ver propuestas →</button></div>
+    </form>
+  </section>
+
+  <section class="paso" data-paso="2">
+    <p id="origen" class="insignia"></p>
+    <div id="propuestas"></div>
+    <div class="acciones-paso"><button type="button" class="secundario" data-ir="1">← Encargo</button><button type="button" data-ir="3">Ajustar diseño →</button></div>
+  </section>
+
+  <section class="paso" data-paso="3">
+    <div class="ajuste">
+      <div class="caja lienzo">
+        <div class="lienzo-barra"><div><h2 id="titulo-ajuste"></h2><small id="medidas-ajuste"></small></div><strong id="precio-vivo" aria-live="polite"></strong></div>
+        <div id="alzado"></div>
+        <div class="lienzo-pie no-imprimir"><button type="button" id="visualizar" class="secundario">Imagen realista</button><small id="estado-imagen" role="status"></small></div>
+        <div id="imagenes"></div>
+      </div>
+      <div class="caja editor no-imprimir">
+        <h2>Distribución</h2>
+        <p class="nota">Toca un módulo en el dibujo o en la lista.</p>
+        <div id="modulos" class="chips"></div>
+        <div id="editor"></div>
+      </div>
+    </div>
+    <div class="acciones-paso"><button type="button" class="secundario" data-ir="2">← Propuestas</button><button type="button" data-ir="4">Ver presupuesto →</button></div>
+  </section>
+
+  <section class="paso" data-paso="4">
+    <div class="membrete"><img src="/monograma-limpio.png" alt=""><div><b>Magaña y Sánchez</b><small>Documento interno de taller · incluye margen</small></div></div>
+    <h2 id="titulo" class="solo-imprimir"></h2>
+    <div class="resultado">
+      <div id="informe" class="caja informe"></div>
+      <aside class="resumen no-imprimir">
+        <div class="caja total"><span>Total con IVA</span><strong id="total"></strong><dl id="cifras"></dl></div>
+        <form id="guardar" class="caja">
+          <h2>Guardar proyecto</h2>
+          <label><span id="g-nombre-texto">Nombre</span><input id="g-nombre" maxlength="60" required placeholder="Armario dormitorio"></label>
+          <label>Cliente<select id="g-cliente"></select></label>
+          <button>Guardar</button>
+          <div class="botones"><button type="button" id="imprimir" class="secundario">PDF taller</button><button type="button" id="csv" class="secundario">Despiece CSV</button></div>
+        </form>
+      </aside>
+    </div>
+    <div class="acciones-paso"><button type="button" class="secundario" data-ir="3">← Ajustar</button><button type="button" class="secundario" id="otro">Empezar otro</button></div>
+  </section>
+</div>
+</main>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+section { padding:128px; background:#faeadb; color:#1d130b; font-family:Inter, sans-serif; }
+.oscura { background:#2b1c0e; color:#faeadb; }
+.acento { background:#664320; color:#fbf6ef; }
+h1 { font-family:Fraunces, serif; font-size:104px; line-height:1.08; margin:0; font-weight:600; }
+h2 { font-family:Fraunces, serif; font-size:64px; line-height:1.12; margin:0 0 24px; font-weight:600; }
+h3 { font-family:Fraunces, serif; font-size:36px; line-height:1.2; margin:0 0 16px; font-weight:600; }
+p { font-size:30px; line-height:1.45; margin:0; }
+.marca { font-size:24px; font-weight:600; letter-spacing:4px; color:#664320; margin:0 0 32px; }
+.oscura .marca { color:#d9a878; }
+.entrada { margin:0 0 56px; max-width:1300px; }
+.fila { display:flex; gap:32px; }
+.tarjeta { flex:1; background:#fffaf3; color:#1d130b; border-radius:20px; padding:40px; }
+.num { font-family:Fraunces, serif; font-size:64px; color:#664320; margin:0 0 16px; }
+.nota { font-size:24px; color:#6a5540; margin-top:32px; }
+.oscura .nota { color:#cbb9a6; }
+.tarjeta .nota { color:#6a5540; }
+@keyframes sube { from { opacity:0; transform:translateY(24px); } }
+.fila .tarjeta { animation:sube .6s ease-out both; }
+.fila .tarjeta:nth-child(2) { animation-delay:.12s; }
+.fila .tarjeta:nth-child(3) { animation-delay:.24s; }
+.fila .tarjeta:nth-child(4) { animation-delay:.36s; }
+.lado { width:440px; }
+.lado h2 { margin-bottom:40px; }
+.puntos { margin:0; padding:0 0 0 28px; font-size:28px; line-height:1.45; }
+.puntos li { margin-bottom:24px; }
+.pantalla { position:absolute; left:640px; top:180px; width:1152px; height:720px; object-fit:contain; border-radius:18px; border:2px solid #e4cdb5; box-shadow:0 24px 60px rgba(43,28,14,.18); animation:sube .7s ease-out both; }
+.movil { position:absolute; top:160px; width:330px; height:714px; object-fit:cover; border-radius:44px; border:8px solid #2b1c0e; box-shadow:0 24px 60px rgba(43,28,14,.22); animation:sube .7s ease-out both; }
+.movil-1 { left:724px; }
+.movil-2 { left:1085px; animation-delay:.14s; }
+.movil-3 { left:1446px; animation-delay:.28s; }
+.calendario { position:absolute; left:128px; top:340px; width:896px; height:560px; object-fit:contain; border-radius:16px; border:2px solid #e4cdb5; box-shadow:0 24px 60px rgba(43,28,14,.18); animation:sube .7s ease-out both; }
+.cobro { position:absolute; left:1064px; top:340px; width:259px; height:560px; object-fit:cover; border-radius:34px; border:6px solid #2b1c0e; box-shadow:0 24px 60px rgba(43,28,14,.22); animation:sube .7s ease-out .14s both; }
+.al-lado { position:absolute; left:1380px; top:356px; width:412px; }
+.pie { position:absolute; left:128px; bottom:56px; width:1664px; font-size:24px; color:#6a5540; margin:0; }
