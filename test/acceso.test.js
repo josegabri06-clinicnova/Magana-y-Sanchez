@@ -52,7 +52,7 @@ test('sin ADMIN_PASSWORD nadie puede entrar y se limitan los intentos', async ()
 test('los modelos 3D y las librerías de la web se sirven desde el propio servidor', async () => {
   const { s, url } = await servidor({});
   try {
-    for (const [ruta, tipo] of [['/web/monograma.glb', 'model/gltf-binary'], ['/web/armario.glb', 'model/gltf-binary'], ['/web/vendor/three.min.js', 'text/javascript'], ['/web/web.js', 'text/javascript']]) {
+    for (const [ruta, tipo] of [['/web/monograma.glb', 'model/gltf-binary'], ['/web/armario.glb', 'model/gltf-binary'], ['/web/listones.glb', 'model/gltf-binary'], ['/web/muestras.glb', 'model/gltf-binary'], ['/web/cerezo.jpg', 'image/jpeg'], ['/web/vendor/three.min.js', 'text/javascript'], ['/web/web.js', 'text/javascript']]) {
       const r = await fetch(url + ruta);
       assert.equal(r.status, 200, ruta);
       assert.ok(r.headers.get('content-type').startsWith(tipo), ruta);
