@@ -144,6 +144,9 @@ export function pintar() {
 
 export function iniciarPanel() {
   $('#reiniciar').addEventListener('click', reiniciar);
+  $('#salir')?.addEventListener('click', async () => {
+    try { await fetch('/api/salir', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }); } finally { location.href = '/'; }
+  });
   addEventListener('hashchange', () => { pintar(); scrollTo(0, 0); });
   pintar();
 }

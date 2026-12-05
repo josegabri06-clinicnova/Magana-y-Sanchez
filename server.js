@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { validarMueble, normalizarDiseno, calcularDespiece, ErrorDatos } from './lib/despiece.js';
@@ -12,8 +13,13 @@ import { generarImagenes, leerFoto, imagenDisponible } from './lib/imagen.js';
 try { process.loadEnvFile(fileURLToPath(new URL('.env', import.meta.url))); } catch { /* sin .env: modo ejemplo */ }
 
 const PUERTO = Number(process.env.PORT) || 4321;
+// La web pública está en "/"; la webapp solo se sirve en "/admin" con sesión iniciada.
 const ESTATICOS = {
-  '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/estilo.css': ['estilo.css', 'text/css'],
+  '/': ['web/index.html', 'text/html'], '/web/web.css': ['web/web.css', 'text/css'], '/web/web.js': ['web/web.js', 'text/javascript'],
+  '/web/vendor/three.min.js': ['web/vendor/three.min.js', 'text/javascript'], '/web/vendor/GLTFLoader.js': ['web/vendor/GLTFLoader.js', 'text/javascript'],
+  '/web/monograma.glb': ['web/monograma.glb', 'model/gltf-binary'], '/web/armario.glb': ['web/armario.glb', 'model/gltf-binary'],
+  '/web/roble.jpg': ['web/roble.jpg', 'image/jpeg'], '/web/nogal.jpg': ['web/nogal.jpg', 'image/jpeg'],
+  '/acceso.css': ['acceso.css', 'text/css'], '/acceso.js': ['acceso.js', 'text/javascript'], '/app.js': ['app.js', 'text/javascript'], '/estilo.css': ['estilo.css', 'text/css'],
   '/ui.js': ['ui.js', 'text/javascript'], '/datos.js': ['datos.js', 'text/javascript'], '/panel.js': ['panel.js', 'text/javascript'],
   '/ficha.js': ['ficha.js', 'text/javascript'], '/informe.js': ['informe.js', 'text/javascript'],
   '/oferta.js': ['oferta.js', 'text/javascript'],
@@ -23,8 +29,15 @@ const ESTATICOS = {
   '/calendario.js': ['calendario.js', 'text/javascript'], '/pedido.js': ['pedido.js', 'text/javascript'],
   '/monograma-limpio.png': ['monograma-limpio.png', 'image/png'], '/monograma.png': ['monograma.png', 'image/png'],
 };
+const PRIVADAS = { '/admin': ['index.html', 'text/html'] };
+const ACCESO = ['acceso.html', 'text/html'];
+const COOKIE = 'ms_sesion';
+const DURACION_SESION = 12 * 60 * 60 * 1000;
+const resumen = (t) => createHash('sha256').update(String(t)).digest();
+const leerCookie = (req) => (String(req.headers.cookie || '').match(new RegExp(`(?:^|;\\s*)${COOKIE}=([a-f0-9]{64})`)) || [])[1];
+
 const CABECERAS = {
-  'content-security-policy': "default-src 'self'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+  'content-security-policy': "default-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'cache-control': 'no-store',
 };
 
@@ -70,6 +83,17 @@ async function leerJson(req, maximo = 20_000) {
 
 export function crearServidor(env = process.env) {
   const llamadas = [];
+  const sesiones = new Map();
+  const fallos = [];
+  const conSesion = (req) => {
+    const t = leerCookie(req);
+    const caduca = t && sesiones.get(t);
+    if (!caduca) return false;
+    if (caduca < Date.now()) { sesiones.delete(t); return false; }
+    return true;
+  };
+  const claveCorrecta = (clave) => Boolean(env.ADMIN_PASSWORD) && typeof clave === 'string'
+    && timingSafeEqual(resumen(clave), resumen(env.ADMIN_PASSWORD));
   const hayCupo = () => {
     const ahora = Date.now();
     while (llamadas.length && ahora - llamadas[0] > 60_000) llamadas.shift();
@@ -78,8 +102,9 @@ export function crearServidor(env = process.env) {
     return true;
   };
   return http.createServer(async (req, res) => {
-    const enviar = (codigo, datos, tipo = 'application/json') => {
-      res.writeHead(codigo, { ...CABECERAS, 'content-type': tipo.startsWith('image/') ? tipo : `${tipo}; charset=utf-8` });
+    const enviar = (codigo, datos, tipo = 'application/json', extra = {}) => {
+      const texto = /^(text\/|application\/json)/.test(tipo);
+      res.writeHead(codigo, { ...CABECERAS, ...extra, 'content-type': texto ? `${tipo}; charset=utf-8` : tipo });
       res.end(tipo === 'application/json' ? JSON.stringify(datos) : datos);
     };
     try {
@@ -90,6 +115,28 @@ export function crearServidor(env = process.env) {
         const [archivo, tipo] = ESTATICOS[ruta];
         return enviar(200, await readFile(new URL(`public/${archivo}`, import.meta.url)), tipo);
       }
+      if (req.method === 'GET' && PRIVADAS[ruta]) {
+        const [archivo, tipo] = conSesion(req) ? PRIVADAS[ruta] : ACCESO;
+        return enviar(200, await readFile(new URL(`public/${archivo}`, import.meta.url)), tipo);
+      }
+      if (req.method === 'POST' && ruta === '/api/acceso') {
+        const cuerpo = await leerJson(req, 2_000);
+        if (!env.ADMIN_PASSWORD) return enviar(503, { error: 'Falta configurar ADMIN_PASSWORD en el archivo .env' });
+        const ahora = Date.now();
+        while (fallos.length && ahora - fallos[0] > 60_000) fallos.shift();
+        if (fallos.length >= 5) return enviar(429, { error: 'Demasiados intentos, espera un minuto' });
+        if (!claveCorrecta(cuerpo.clave)) { fallos.push(ahora); return enviar(401, { error: 'Contraseña incorrecta' }); }
+        const token = randomBytes(32).toString('hex');
+        sesiones.set(token, ahora + DURACION_SESION);
+        return enviar(200, { ok: true }, 'application/json',
+          { 'set-cookie': `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${DURACION_SESION / 1000}` });
+      }
+      if (req.method === 'POST' && ruta === '/api/salir') {
+        sesiones.delete(leerCookie(req));
+        return enviar(200, { ok: true }, 'application/json', { 'set-cookie': `${COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0` });
+      }
+      // Todo lo demás de la API es del panel de administración.
+      if (ruta.startsWith('/api/') && !conSesion(req)) return enviar(401, { error: 'Inicia sesión en el panel de administración' });
       if (req.method === 'GET' && ruta === '/api/estado') return enviar(200, { proveedores: disponibles(env), precios: PRECIOS_EJEMPLO });
       if (req.method === 'POST' && ruta === '/api/disenar') {
         const cuerpo = await leerJson(req);
