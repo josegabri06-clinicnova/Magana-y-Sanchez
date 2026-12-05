@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { validarMueble, normalizarDiseno, calcularDespiece, ErrorDatos } from './lib/despiece.js';
@@ -31,12 +31,13 @@ const ESTATICOS = {
   '/calendario.js': ['calendario.js', 'text/javascript'], '/pedido.js': ['pedido.js', 'text/javascript'],
   '/monograma-limpio.png': ['monograma-limpio.png', 'image/png'], '/monograma.png': ['monograma.png', 'image/png'],
 };
-const PRIVADAS = { '/admin': ['index.html', 'text/html'] };
+// El panel vive fuera de public/ para que ningún servidor estático lo entregue sin sesión.
+const PRIVADAS = { '/admin': ['../privado/panel.html', 'text/html'] };
 const ACCESO = ['acceso.html', 'text/html'];
 const COOKIE = 'ms_sesion';
 const DURACION_SESION = 12 * 60 * 60 * 1000;
 const resumen = (t) => createHash('sha256').update(String(t)).digest();
-const leerCookie = (req) => (String(req.headers.cookie || '').match(new RegExp(`(?:^|;\\s*)${COOKIE}=([a-f0-9]{64})`)) || [])[1];
+const leerCookie = (req) => (String(req.headers.cookie || '').match(new RegExp(`(?:^|;\\s*)${COOKIE}=(\\d{13}\\.[a-f0-9]{64})`)) || [])[1];
 
 const CABECERAS = {
   'content-security-policy': "default-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
@@ -83,17 +84,23 @@ async function leerJson(req, maximo = 20_000) {
   try { return JSON.parse(Buffer.concat(trozos).toString('utf8')) || {}; } catch { throw new ErrorDatos('JSON no válido'); }
 }
 
-export function crearServidor(env = process.env) {
+// La sesión va firmada en la propia cookie (caducidad + HMAC), así funciona también en Vercel,
+// donde cada petición puede caer en una instancia distinta y no hay memoria compartida.
+export function crearManejador(env = process.env) {
   const llamadas = [];
-  const sesiones = new Map();
+  const cerradas = new Set();   // sesiones cerradas con «Cerrar sesión» en esta instancia
   const fallos = [];
+  const enVercel = env.VERCEL === '1';
+  const secreto = () => createHash('sha256').update(`ms-sesion:${env.SESSION_SECRET || ''}:${env.ADMIN_PASSWORD}`).digest();
+  const firmar = (caduca) => `${caduca}.${createHmac('sha256', secreto()).update(String(caduca)).digest('hex')}`;
   const conSesion = (req) => {
     const t = leerCookie(req);
-    const caduca = t && sesiones.get(t);
-    if (!caduca) return false;
-    if (caduca < Date.now()) { sesiones.delete(t); return false; }
-    return true;
+    if (!t || !env.ADMIN_PASSWORD || cerradas.has(t)) return false;
+    const caduca = Number(t.split('.')[0]);
+    if (!(caduca > Date.now())) return false;
+    return timingSafeEqual(Buffer.from(firmar(caduca)), Buffer.from(t));
   };
+  const atributos = `HttpOnly; SameSite=Strict; Path=/${enVercel ? '; Secure' : ''}`;
   const claveCorrecta = (clave) => Boolean(env.ADMIN_PASSWORD) && typeof clave === 'string'
     && timingSafeEqual(resumen(clave), resumen(env.ADMIN_PASSWORD));
   const hayCupo = () => {
@@ -103,16 +110,18 @@ export function crearServidor(env = process.env) {
     llamadas.push(ahora);
     return true;
   };
-  return http.createServer(async (req, res) => {
+  return async (req, res) => {
     const enviar = (codigo, datos, tipo = 'application/json', extra = {}) => {
       const texto = /^(text\/|application\/json)/.test(tipo);
       res.writeHead(codigo, { ...CABECERAS, ...extra, 'content-type': texto ? `${tipo}; charset=utf-8` : tipo });
       res.end(tipo === 'application/json' ? JSON.stringify(datos) : datos);
     };
     try {
-      // Solo se atiende a localhost (protege contra "DNS rebinding").
-      if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '')) return enviar(403, { error: 'Host no permitido' });
-      const ruta = new URL(req.url, 'http://localhost').pathname;
+      // En local solo se atiende a localhost (protege contra "DNS rebinding"); en Vercel el dominio lo pone la plataforma.
+      if (!enVercel && !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '')) return enviar(403, { error: 'Host no permitido' });
+      const url = new URL(req.url, 'http://localhost');
+      // En Vercel todas las rutas dinámicas llegan a /api/index con la ruta original en ?__ruta=
+      const ruta = (url.pathname === '/api/index' && url.searchParams.get('__ruta')) || url.pathname;
       if (req.method === 'GET' && ESTATICOS[ruta]) {
         const [archivo, tipo] = ESTATICOS[ruta];
         return enviar(200, await readFile(new URL(`public/${archivo}`, import.meta.url)), tipo);
@@ -128,14 +137,14 @@ export function crearServidor(env = process.env) {
         while (fallos.length && ahora - fallos[0] > 60_000) fallos.shift();
         if (fallos.length >= 5) return enviar(429, { error: 'Demasiados intentos, espera un minuto' });
         if (!claveCorrecta(cuerpo.clave)) { fallos.push(ahora); return enviar(401, { error: 'Contraseña incorrecta' }); }
-        const token = randomBytes(32).toString('hex');
-        sesiones.set(token, ahora + DURACION_SESION);
+        const token = firmar(ahora + DURACION_SESION);
         return enviar(200, { ok: true }, 'application/json',
-          { 'set-cookie': `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${DURACION_SESION / 1000}` });
+          { 'set-cookie': `${COOKIE}=${token}; ${atributos}; Max-Age=${DURACION_SESION / 1000}` });
       }
       if (req.method === 'POST' && ruta === '/api/salir') {
-        sesiones.delete(leerCookie(req));
-        return enviar(200, { ok: true }, 'application/json', { 'set-cookie': `${COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0` });
+        const t = leerCookie(req);
+        if (t) cerradas.add(t);
+        return enviar(200, { ok: true }, 'application/json', { 'set-cookie': `${COOKIE}=; ${atributos}; Max-Age=0` });
       }
       // Todo lo demás de la API es del panel de administración.
       if (ruta.startsWith('/api/') && !conSesion(req)) return enviar(401, { error: 'Inicia sesión en el panel de administración' });
@@ -168,7 +177,11 @@ export function crearServidor(env = process.env) {
       console.error(e.message);
       return enviar(500, { error: 'Error interno' });
     }
-  });
+  };
+}
+
+export function crearServidor(env = process.env) {
+  return http.createServer(crearManejador(env));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
