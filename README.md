@@ -22,6 +22,13 @@ La web (`public/web/`) usa la misma paleta y el mismo monograma que el panel. La
 - `armario.glb`: un armario de 1.800 × 2.400 × 600 mm que pasa del despiece (tableros en el suelo) al mueble
   montado y cierra las puertas mientras se baja por «Cómo trabajamos».
 
+- `listones.glb`: siete listones de nogal, roble, cerezo y pino que cruzan la pantalla entera, por delante de todo,
+  en las transiciones entre secciones.
+- `muestras.glb`: muestras de roble, nogal, pino, cerezo y lacado que giran en carrusel en «Materiales».
+
+Además, la frase del manifiesto se ilumina palabra a palabra, las cartas de servicios se apilan, una cinta de
+palabras se desliza con el scroll y, al final, el logo sale de la cabecera, vuelve al centro y regresa.
+
 Los originales están en `blender/` (`web-3d.blend` y los scripts que generan cada modelo). Para cambiarlos,
 edita en Blender y exporta como glTF binario (.glb) sobre los archivos de `public/web/`, conservando los
 nombres de los objetos (`M_izq`, `S_arriba`, `Lateral_izq`, `Puerta_der`…), que la web usa para animarlos.

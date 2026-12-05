@@ -13,6 +13,7 @@
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <canvas id="gl-logo" aria-hidden="true"></canvas>
+<p class="rotulo" id="rotulo" aria-hidden="true"></p>
 
 <header class="cab" id="cab">
   <a class="marca" href="#arriba" aria-label="Magaña y Sánchez, volver arriba">
@@ -20,7 +21,7 @@
     <b>Magaña y Sánchez</b>
   </a>
   <nav class="menu" aria-label="Secciones">
-    <a href="#servicios">Servicios</a><a href="#proceso">Cómo trabajamos</a><a href="#trabajos">Trabajos</a><a href="#contacto">Contacto</a>
+    <a href="#servicios">Servicios</a><a href="#proceso">Cómo trabajamos</a><a href="#materiales">Materiales</a><a href="#trabajos">Trabajos</a><a href="#contacto">Contacto</a>
   </nav>
   <a class="boton admin" href="/admin">Panel de administración</a>
 </header>
@@ -54,17 +55,24 @@
     <div class="veta-linea" id="veta-linea" aria-hidden="true"></div>
   </section>
 
-  <section id="servicios" class="banda servicios">
-    <div class="ancho">
-      <div class="cabecera rv"><h2>Lo que hacemos</h2><p>Trabajamos madera maciza y tablero de calidad, con herrajes que duran y acabados pensados para el uso diario.</p></div>
-      <div class="rejilla">
-        <article class="servicio rv"><i class="veta roble"></i><div><h3>Cocinas a medida</h3><p>Muebles que aprovechan cada centímetro, con la encimera y los herrajes que elijas.</p></div></article>
-        <article class="servicio rv"><i class="veta nogal"></i><div><h3>Armarios y vestidores</h3><p>Empotrados, vestidores y frentes hechos para tu hueco, con el interior que necesitas.</p></div></article>
-        <article class="servicio rv"><i class="veta roble oscuro"></i><div><h3>Puertas</h3><p>Puertas de paso y de entrada, en madera maciza, chapadas o lacadas.</p></div></article>
-        <article class="servicio rv"><i class="veta nogal claro"></i><div><h3>Muebles a medida</h3><p>Estanterías, mesas, muebles de salón y de baño pensados para tu espacio.</p></div></article>
-        <article class="servicio rv"><i class="veta roble"></i><div><h3>Restauración</h3><p>Reparamos, decapamos y barnizamos muebles con historia.</p></div></article>
-        <article class="servicio rv"><i class="veta nogal"></i><div><h3>Locales y negocios</h3><p>Mostradores, expositores y mobiliario para tiendas y hostelería.</p></div></article>
-      </div>
+  <div class="telon" data-texto="Medida · Diseño · Taller" aria-hidden="true"></div>
+
+  <section id="manifiesto" class="manifiesto" aria-label="Nuestra forma de trabajar">
+    <div class="fijo">
+      <p class="frase" id="frase">Cada mueble empieza con una <em>medida exacta</em>, se dibuja pieza a pieza, se corta en nuestro <em>taller</em> y termina en tu casa, <em>encajando al milímetro</em>.</p>
+      <p class="firma">Magaña y Sánchez</p>
+    </div>
+  </section>
+
+  <section id="servicios" class="servicios">
+    <div class="ancho cabecera"><h2>Lo que hacemos</h2><p>Trabajamos madera maciza y tablero de calidad, con herrajes que duran y acabados pensados para el uso diario.</p></div>
+    <div class="pila" id="pila">
+      <article class="carta"><div class="carta-madera roble"><h3>Cocinas a medida</h3></div><div class="carta-texto"><p>Muebles de cocina que aprovechan cada centímetro, del zócalo al techo.</p><ul><li>Distribución pensada para cómo cocinas</li><li>Encimera, frentes y herrajes a elegir</li><li>Montaje y ajuste en casa</li></ul></div></article>
+      <article class="carta"><div class="carta-madera nogal"><h3>Armarios y vestidores</h3></div><div class="carta-texto"><p>Empotrados y vestidores hechos para tu hueco exacto, aunque las paredes no estén a escuadra.</p><ul><li>Interior a medida: baldas, cajones y barras</li><li>Puertas batientes o correderas</li><li>Medimos en varios puntos del hueco</li></ul></div></article>
+      <article class="carta"><div class="carta-madera cerezo"><h3>Puertas</h3></div><div class="carta-texto"><p>Puertas de paso y de entrada en madera maciza, chapadas o lacadas.</p><ul><li>Fabricadas a la medida del cerco</li><li>Herrajes y manillas a elegir</li><li>Colocación incluida</li></ul></div></article>
+      <article class="carta"><div class="carta-madera pino"><h3>Muebles a medida</h3></div><div class="carta-texto"><p>Estanterías, mesas, muebles de salón y de baño pensados para tu espacio.</p><ul><li>Diseño contigo antes de cortar</li><li>Maderas y acabados a elegir</li><li>Piezas únicas, no de catálogo</li></ul></div></article>
+      <article class="carta"><div class="carta-madera nogal claro"><h3>Restauración</h3></div><div class="carta-texto"><p>Damos una segunda vida a los muebles que tienen historia.</p><ul><li>Reparación de estructura y uniones</li><li>Decapado, tinte y barnizado</li><li>Cambio de herrajes</li></ul></div></article>
+      <article class="carta"><div class="carta-madera roble oscuro"><h3>Locales y negocios</h3></div><div class="carta-texto"><p>Mostradores, expositores y mobiliario para tiendas, oficinas y hostelería.</p><ul><li>Pensado para el uso intensivo</li><li>Imagen de tu marca en madera</li><li>Plazos acordados por escrito</li></ul></div></article>
     </div>
   </section>
 
@@ -85,18 +93,48 @@
     </div>
   </section>
 
+  <section id="materiales" class="materiales" aria-label="Materiales">
+    <div class="pegado">
+      <div class="mat-texto">
+        <p class="mat-etiqueta">Materiales</p>
+        <h2 id="mat-nombre">Roble</h2>
+        <p id="mat-desc" class="mat-desc">Resistente y de veta marcada. Envejece bien y admite tintes y aceites.</p>
+        <p class="mat-uso"><b>Ideal para</b> <span id="mat-uso">cocinas, mesas y suelos</span></p>
+        <ol class="mat-puntos" id="mat-puntos" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+      </div>
+      <div class="escena"><canvas id="gl-muestras" aria-label="Muestras de madera"></canvas></div>
+    </div>
+  </section>
+
+  <div class="cinta" aria-hidden="true">
+    <p class="linea" data-dir="1">Cocinas · Armarios · Vestidores · Puertas · Muebles a medida · Restauración · Cocinas · Armarios · Vestidores · Puertas ·</p>
+    <p class="linea" data-dir="-1">Roble · Nogal · Pino · Cerezo · Lacado · Roble · Nogal · Pino · Cerezo · Lacado · Roble · Nogal · Pino · Cerezo ·</p>
+  </div>
+
+  <div class="telon telon-oscuro" data-texto="Hecho a mano" aria-hidden="true"></div>
+
   <section id="trabajos" class="trabajos" aria-label="Trabajos">
     <div class="pegado">
       <div class="ancho cabecera"><h2>Trabajos</h2><p>Huecos preparados para vuestras fotos: cada tarjeta lleva la madera del proyecto.</p></div>
       <div class="carril" id="carril">
         <figure class="obra roble"><figcaption><b>Cocina en roble natural</b><span>Vivienda unifamiliar</span></figcaption></figure>
         <figure class="obra nogal"><figcaption><b>Vestidor en nogal</b><span>Dormitorio principal</span></figcaption></figure>
-        <figure class="obra roble oscuro"><figcaption><b>Puerta de entrada</b><span>Madera maciza</span></figcaption></figure>
-        <figure class="obra nogal claro"><figcaption><b>Librería de salón</b><span>A medida, de suelo a techo</span></figcaption></figure>
+        <figure class="obra cerezo"><figcaption><b>Puerta de entrada</b><span>Madera maciza</span></figcaption></figure>
+        <figure class="obra pino"><figcaption><b>Librería de salón</b><span>A medida, de suelo a techo</span></figcaption></figure>
         <figure class="obra roble"><figcaption><b>Mesa de comedor</b><span>Roble macizo</span></figcaption></figure>
         <figure class="obra nogal"><figcaption><b>Mostrador de tienda</b><span>Nogal y lacado</span></figcaption></figure>
       </div>
       <p class="ancho nota">Textos y trabajos de ejemplo: cambiadlos por los vuestros.</p>
+    </div>
+  </section>
+
+  <section id="final" class="final" aria-label="Hablemos">
+    <div class="fijo">
+      <div class="final-texto" id="final-texto">
+        <h2>¿Hablamos de tu proyecto?</h2>
+        <p>Medimos, diseñamos y te damos un presupuesto cerrado antes de empezar.</p>
+        <div class="ctas"><a class="boton" href="#contacto">Pedir presupuesto</a><a class="boton claro" href="#proceso">Ver cómo trabajamos</a></div>
+      </div>
     </div>
   </section>
 
