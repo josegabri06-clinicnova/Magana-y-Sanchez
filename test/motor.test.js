@@ -63,10 +63,13 @@ test('presupuesto completo y aviso si una pieza no cabe', () => {
 test('imagen: se rechaza lo que no sea una foto JPEG y el servidor avisa sin claves', async () => {
   assert.throws(() => leerFoto('data:image/svg+xml;base64,PHN2Zz4='));
   assert.equal(leerFoto(''), null);
-  const s = crearServidor({}).listen(0, '127.0.0.1');
+  const s = crearServidor({ ADMIN_PASSWORD: 'taller' }).listen(0, '127.0.0.1');
   await new Promise((r) => s.once('listening', r));
-  const r = await fetch(`http://127.0.0.1:${s.address().port}/api/imagen`, {
-    method: 'POST', headers: { 'content-type': 'application/json' },
+  const base_ = `http://127.0.0.1:${s.address().port}`;
+  const acceso = await fetch(`${base_}/api/acceso`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ clave: 'taller' }) });
+  const cookie = acceso.headers.get('set-cookie').split(';')[0];
+  const r = await fetch(`${base_}/api/imagen`, {
+    method: 'POST', headers: { 'content-type': 'application/json', cookie },
     body: JSON.stringify({ mueble: base, diseno: { modulos: [{ tipo: 'baldas' }] } }),
   });
   assert.equal(r.status, 400);

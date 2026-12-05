@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/monograma.png">
+<title>Panel de administración · Magaña y Sánchez</title>
+<link rel="stylesheet" href="/acceso.css">
+</head>
+<body>
+<main class="acceso">
+  <a class="volver" href="/">← Volver a la web</a>
+  <form id="form-acceso" class="tarjeta">
+    <img src="/monograma-limpio.png" alt="" width="96">
+    <p class="marca">Magaña y Sánchez</p>
+    <h1>Panel de administración</h1>
+    <p class="ayuda">Solo para el equipo del taller.</p>
+    <label for="clave">Contraseña</label>
+    <input id="clave" name="clave" type="password" autocomplete="current-password" required autofocus>
+    <button type="submit">Entrar</button>
+    <p id="mensaje" class="mensaje" role="alert"></p>
+  </form>
+</main>
+<script type="module" src="/acceso.js"></script>
+</body>
+</html>

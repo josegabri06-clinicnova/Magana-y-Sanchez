@@ -1,0 +1,19 @@
+:root { --fondo:#fdf8f3; --texto:#1d130b; --suave:#75624f; --madera:#664320; --crema:#faeadb; --borde:#f0e2d4;
+  --titular:"Avenir Next", Avenir, "Century Gothic", system-ui, sans-serif; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color:var(--texto);
+  background:radial-gradient(ellipse 80% 60% at 50% 30%, var(--crema), var(--fondo)); -webkit-font-smoothing:antialiased; }
+.acceso { min-height:100vh; display:grid; place-items:center; padding:72px 16px 32px; position:relative; }
+.volver { position:absolute; top:22px; left:24px; color:var(--madera); font-weight:600; text-decoration:none; padding:8px 0; }
+.tarjeta { width:min(100%, 380px); background:#fff; border:1px solid var(--borde); border-radius:20px; padding:36px 32px 28px;
+  box-shadow:0 1px 2px rgb(102 67 32 / .05), 0 16px 40px rgb(102 67 32 / .1); text-align:center; }
+.tarjeta img { display:block; margin:0 auto 10px; width:96px; height:auto; }
+.marca { margin:0 0 22px; font:500 12px var(--titular); letter-spacing:.16em; text-transform:uppercase; color:var(--madera); }
+h1 { margin:0; font:500 24px/1.2 var(--titular); }
+.ayuda { margin:6px 0 24px; color:var(--suave); font-size:14px; }
+label { display:block; text-align:left; font-weight:600; font-size:14px; margin-bottom:6px; }
+input { width:100%; font:inherit; font-size:16px; min-height:48px; padding:10px 14px; border:1px solid #e6d3bf; border-radius:12px; background:var(--fondo); color:var(--texto); }
+button { width:100%; margin-top:16px; min-height:48px; font:inherit; font-weight:600; border:0; border-radius:12px; background:var(--madera); color:#fff; cursor:pointer; }
+button:disabled { opacity:.6; cursor:default; }
+:focus-visible { outline:3px solid #2f6fbd; outline-offset:2px; }
+.mensaje { min-height:1.5em; margin:14px 0 0; color:#9b3b24; font-size:14px; font-weight:500; }

@@ -13,6 +13,7 @@ export function el(etiqueta, atributos = {}, ...hijos) {
 
 export async function api(ruta, cuerpo) {
   const r = await fetch(ruta, cuerpo ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) } : undefined);
+  if (r.status === 401) { location.href = '/admin'; throw new Error('Sesión caducada'); }
   const d = await r.json();
   if (!r.ok) throw new Error(d.error || 'Error');
   return d;

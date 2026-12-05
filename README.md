@@ -5,9 +5,29 @@ el programa calcula con reglas exactas el despiece, el corte y el presupuesto.
 
 ## Arrancar
 
+    cp .env.example .env      # y pon una contraseña en ADMIN_PASSWORD
     node server.js
 
-Abre http://localhost:4321. Sin claves funciona en modo ejemplo.
+- **http://localhost:4321** es la web pública de la carpintería.
+- **http://localhost:4321/admin** es el panel de administración (la webapp). Pide la contraseña de
+  `ADMIN_PASSWORD`; sin ella configurada no se puede entrar. La sesión dura 12 horas y se cierra con «Cerrar sesión».
+  Sin claves de IA el panel funciona en modo ejemplo.
+
+## Web pública y modelos 3D
+
+La web (`public/web/`) usa la misma paleta y el mismo monograma que el panel. Las piezas 3D están hechas en Blender:
+
+- `monograma.glb`: el monograma MS en nogal y roble. Al entrar, sus piezas llegan volando, se montan
+  y al seguir bajando el logo se encoge hasta la cabecera.
+- `armario.glb`: un armario de 1.800 × 2.400 × 600 mm que pasa del despiece (tableros en el suelo) al mueble
+  montado y cierra las puertas mientras se baja por «Cómo trabajamos».
+
+Los originales están en `blender/` (`web-3d.blend` y los scripts que generan cada modelo). Para cambiarlos,
+edita en Blender y exporta como glTF binario (.glb) sobre los archivos de `public/web/`, conservando los
+nombres de los objetos (`M_izq`, `S_arriba`, `Lateral_izq`, `Puerta_der`…), que la web usa para animarlos.
+Three.js r128 va incluido en `public/web/vendor/` (licencia MIT) para no depender de servicios externos.
+Si el navegador no tiene WebGL, la web muestra el logo plano y todo lo demás funciona igual.
+El formulario de contacto de la web todavía no envía nada, y teléfono, correo y dirección están por rellenar.
 
 ## Conectar las IA
 
@@ -74,8 +94,8 @@ de la estancia. Es orientativa y puede no coincidir exactamente con el despiece.
 ## Seguridad y límites
 
 - Las claves solo las usa el servidor; el navegador no las recibe.
-- El servidor solo escucha en tu ordenador. **No lo publiques en internet tal cual**:
-  faltan usuarios, contraseñas, HTTPS y límites de gasto por usuario.
+- El servidor solo escucha en tu ordenador. **No lo publiques en internet tal cual**: el panel tiene
+  una contraseña única, pero faltan usuarios individuales, HTTPS y límites de gasto por usuario.
 - La foto (reducida y sin metadatos) se envía a OpenAI y Gemini al pedir la imagen.
 - El tipo, medidas, material, estilo y notas se envían a las IA elegidas. No pongas datos personales del cliente.
 - Las reglas de construcción (holguras, guías de 13 mm, bisagras) son genéricas.
