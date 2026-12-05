@@ -59,3 +59,24 @@ test('los modelos 3D y las librerías de la web se sirven desde el propio servid
     }
   } finally { s.close(); }
 });
+
+test('en Vercel acepta su dominio, lee la ruta de ?__ruta= y marca la cookie como Secure', async () => {
+  const { crearManejador } = await import('../server.js');
+  const http = await import('node:http');
+  const s = http.createServer(crearManejador({ ADMIN_PASSWORD: 'secreta', VERCEL: '1' })).listen(0, '127.0.0.1');
+  await new Promise((r) => s.once('listening', r));
+  const url = `http://127.0.0.1:${s.address().port}`;
+  const host = { host: 'magana-y-sanchez.vercel.app' };
+  try {
+    const r = await fetch(url + '/api/index?__ruta=/api/acceso', { method: 'POST', headers: { 'content-type': 'application/json', ...host }, body: JSON.stringify({ clave: 'secreta' }) });
+    assert.equal(r.status, 200);
+    const galleta = r.headers.get('set-cookie');
+    assert.match(galleta, /Secure/);
+    const cookie = galleta.split(';')[0];
+    assert.match(await (await fetch(url + '/api/index?__ruta=/admin', { headers: { cookie, ...host } })).text(), /v-panel/);
+    assert.equal((await fetch(url + '/api/index?__ruta=/api/estado', { headers: host })).status, 401);
+    // una cookie manipulada no sirve
+    const falsa = cookie.replace(/\.(.)/, (m, c) => '.' + (c === 'a' ? 'b' : 'a'));
+    assert.equal((await fetch(url + '/api/index?__ruta=/api/estado', { headers: { cookie: falsa, ...host } })).status, 401);
+  } finally { s.close(); }
+});

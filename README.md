@@ -36,6 +36,20 @@ Three.js r128 va incluido en `public/web/vendor/` (licencia MIT) para no depende
 Si el navegador no tiene WebGL, la web muestra el logo plano y todo lo demás funciona igual.
 El formulario de contacto de la web todavía no envía nada, y teléfono, correo y dirección están por rellenar.
 
+
+## Publicar en Vercel
+
+El proyecto está preparado para Vercel (`vercel.json` y `api/index.js`):
+
+- La web pública y los archivos de `public/` los sirve la CDN de Vercel; `/` muestra `web/index.html`.
+- `/admin` y `/api/*` pasan por una función (`api/index.js`) que usa el mismo código que `server.js`.
+- El panel (`privado/panel.html`) está fuera de `public/`, así que solo se entrega con la sesión iniciada.
+- La sesión va firmada en la cookie (caduca en 12 h), porque en Vercel no hay memoria compartida entre peticiones.
+
+En Vercel, en *Settings → Environment Variables*, hay que poner al menos `ADMIN_PASSWORD`; sin ella el panel
+no deja entrar a nadie. Opcionales: `SESSION_SECRET` (cámbiala para cerrar todas las sesiones abiertas) y las claves
+de IA de `.env.example`. Tras cambiar variables hay que volver a desplegar.
+
 ## Conectar las IA
 
     cp .env.example .env
