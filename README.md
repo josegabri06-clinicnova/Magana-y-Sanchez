@@ -35,6 +35,11 @@ La web (`public/web/`) usa la misma paleta y el mismo monograma que el panel. La
 Además, la frase del manifiesto se ilumina palabra a palabra, las cartas de servicios se apilan, una cinta de
 palabras se desliza con el scroll y, al final, el logo sale de la cabecera, vuelve al centro y regresa.
 
+Las fotos de los trabajos están en `public/web/fotos/` (`g/` grande, hasta 1.600 px; `p/` miniatura), sin metadatos,
+y los proyectos que las agrupan en `public/web/proyectos.js`: 32 proyectos y 201 fotos en 7 categorías. Aparecen en
+las cartas de servicios, en el carril de «Trabajos destacados» y en «Todos los proyectos», con filtros y un visor a
+pantalla completa (flechas, teclado, deslizar y miniaturas).
+
 Los originales están en `blender/` (`web-3d.blend` y los scripts que generan cada modelo). Para cambiarlos,
 edita en Blender y exporta como glTF binario (.glb) sobre los archivos de `public/web/`, conservando los
 nombres de los objetos (`M_izq`, `S_arriba`, `Lateral_izq`, `Puerta_der`…), que la web usa para animarlos.

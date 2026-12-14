@@ -21,6 +21,7 @@ const ESTATICOS = {
   '/web/monograma.glb': ['web/monograma.glb', 'model/gltf-binary'], '/web/armario.glb': ['web/armario.glb', 'model/gltf-binary'],
   '/web/roble.jpg': ['web/roble.jpg', 'image/jpeg'], '/web/nogal.jpg': ['web/nogal.jpg', 'image/jpeg'],
   '/web/pino.jpg': ['web/pino.jpg', 'image/jpeg'], '/web/cerezo.jpg': ['web/cerezo.jpg', 'image/jpeg'],
+  '/web/proyectos.js': ['web/proyectos.js', 'text/javascript'],
   '/web/listones.glb': ['web/listones.glb', 'model/gltf-binary'], '/web/muestras.glb': ['web/muestras.glb', 'model/gltf-binary'],
   '/gestion/gestion.css': ['gestion/gestion.css', 'text/css'], '/gestion/gestion.js': ['gestion/gestion.js', 'text/javascript'],
   '/acceso.css': ['acceso.css', 'text/css'], '/acceso.js': ['acceso.js', 'text/javascript'], '/app.js': ['app.js', 'text/javascript'], '/estilo.css': ['estilo.css', 'text/css'],
@@ -130,6 +131,12 @@ export function crearManejador(env = process.env, opciones = {}) {
       if (req.method === 'GET' && ESTATICOS[ruta]) {
         const [archivo, tipo] = ESTATICOS[ruta];
         return enviar(200, await readFile(new URL(`public/${archivo}`, import.meta.url)), tipo);
+      }
+      // Fotos de proyectos: solo nombres del tipo /web/fotos/g/f071.jpg (sin rutas arbitrarias)
+      const foto = req.method === 'GET' && ruta.match(/^\/web\/fotos\/(g|p)\/(f\d{3})\.jpg$/);
+      if (foto) {
+        try { return enviar(200, await readFile(new URL(`public/web/fotos/${foto[1]}/${foto[2]}.jpg`, import.meta.url)), 'image/jpeg'); }
+        catch { return enviar(404, { error: 'No encontrado' }); }
       }
       if (req.method === 'GET' && PRIVADAS[ruta]) {
         const [archivo, tipo] = conSesion(req) ? PRIVADAS[ruta] : ACCESO;
