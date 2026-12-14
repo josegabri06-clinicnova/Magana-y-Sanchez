@@ -9,9 +9,15 @@ el programa calcula con reglas exactas el despiece, el corte y el presupuesto.
     node server.js
 
 - **http://localhost:4321** es la web pública de la carpintería.
-- **http://localhost:4321/admin** es el panel de administración (la webapp). Pide la contraseña de
-  `ADMIN_PASSWORD`; sin ella configurada no se puede entrar. La sesión dura 12 horas y se cierra con «Cerrar sesión».
-  Sin claves de IA el panel funciona en modo ejemplo.
+- **http://localhost:4321/admin** es el panel de administración: un panel sencillo para apuntar ingresos y gastos
+  por cliente y trabajo, ver los movimientos de cada mes, los clientes y un resumen mensual con gráficas.
+  Pide la contraseña de `ADMIN_PASSWORD`; sin ella configurada no se puede entrar. La sesión dura 12 horas.
+  En «Más» se descarga todo como CSV para abrirlo en Excel.
+- **http://localhost:4321/admin/herramientas** es el panel antiguo (diseño con IA, despiece, visitas, cobros…).
+
+Los apuntes se guardan en `datos/registro.json` en local y en un Blob privado de Vercel (`registro/datos.json`)
+al publicarlo. Cada escritura comprueba que nadie haya cambiado el registro entretanto, y cada día, antes del primer
+cambio, se guarda una copia en `registro/copias/AAAA-MM-DD.json`.
 
 ## Web pública y modelos 3D
 
@@ -35,6 +41,20 @@ nombres de los objetos (`M_izq`, `S_arriba`, `Lateral_izq`, `Puerta_der`…), qu
 Three.js r128 va incluido en `public/web/vendor/` (licencia MIT) para no depender de servicios externos.
 Si el navegador no tiene WebGL, la web muestra el logo plano y todo lo demás funciona igual.
 El formulario de contacto de la web todavía no envía nada, y teléfono, correo y dirección están por rellenar.
+
+
+## Publicar en Vercel
+
+El proyecto está preparado para Vercel (`vercel.json` y `api/index.js`):
+
+- La web pública y los archivos de `public/` los sirve la CDN de Vercel; `/` muestra `web/index.html`.
+- `/admin` y `/api/*` pasan por una función (`api/index.js`) que usa el mismo código que `server.js`.
+- El panel (`privado/panel.html`) está fuera de `public/`, así que solo se entrega con la sesión iniciada.
+- La sesión va firmada en la cookie (caduca en 12 h), porque en Vercel no hay memoria compartida entre peticiones.
+
+En Vercel, en *Settings → Environment Variables*, hay que poner al menos `ADMIN_PASSWORD`; sin ella el panel
+no deja entrar a nadie. Opcionales: `SESSION_SECRET` (cámbiala para cerrar todas las sesiones abiertas) y las claves
+de IA de `.env.example`. Tras cambiar variables hay que volver a desplegar.
 
 ## Conectar las IA
 
