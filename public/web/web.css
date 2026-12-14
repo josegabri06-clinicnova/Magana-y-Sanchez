@@ -214,6 +214,15 @@ html.visor-abierto { overflow:hidden; }
 
 /* Contacto */
 .contacto { background:var(--crema); }
+.personas { list-style:none; margin:30px 0 0; padding:0; display:grid; gap:14px; }
+.personas li { display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:4px 16px; padding:18px 20px; background:var(--papel); border:1px solid var(--borde); border-radius:18px; box-shadow:var(--sombra); }
+.personas b { font:500 19px var(--titular); }
+.personas .tel { grid-row:2; font:600 24px var(--titular); color:var(--madera); text-decoration:none; font-variant-numeric:tabular-nums; }
+.acciones-c { grid-row:1 / 3; grid-column:2; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.acciones-c a { display:inline-flex; align-items:center; min-height:42px; padding:0 14px; border-radius:12px; background:var(--crema); color:var(--madera); font-weight:700; text-decoration:none; font-size:15px; }
+.acciones-c a + a { background:var(--madera); color:#fff; }
+.correo-c { margin:18px 0 0; color:var(--suave); } .correo-c a { color:var(--madera); font-weight:700; }
+@media (max-width:520px) { .personas li { grid-template-columns:1fr; } .acciones-c { grid-row:auto; grid-column:auto; justify-content:flex-start; } }
 .contacto-datos { margin:30px 0 0; display:grid; gap:18px; }
 .contacto-datos dt { font-size:13px; color:var(--suave); }
 .contacto-datos dd { margin:0; font:500 20px var(--titular); }
@@ -221,6 +230,17 @@ html.visor-abierto { overflow:hidden; }
 .formulario label { display:grid; gap:6px; font-weight:600; font-size:15px; }
 .formulario input, .formulario textarea { font:inherit; font-size:16px; min-height:48px; padding:12px 14px; border:1px solid #e6d3bf; border-radius:12px; background:var(--fondo); color:var(--texto); }
 .formulario textarea { resize:vertical; }
+.formulario h3 { font-size:24px; margin:0 0 4px; }
+.formulario select { font:inherit; font-size:16px; min-height:48px; padding:0 12px; border:1px solid #e6d3bf; border-radius:12px; background:var(--fondo); color:var(--texto); }
+.formulario small { font-weight:400; color:var(--suave); }
+.campos-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+@media (max-width:560px) { .campos-2 { grid-template-columns:1fr; } }
+.formulario .acepto { display:flex; align-items:flex-start; gap:10px; font-weight:400; font-size:14px; color:var(--suave); }
+.formulario .acepto input { width:20px; height:20px; min-height:0; margin:2px 0 0; accent-color:var(--madera); flex:none; }
+.trampa { position:absolute !important; left:-9999px; width:1px; height:1px; overflow:hidden; }
+.formulario { position:relative; }
+.respuesta.mal { color:#a8361f; }
+.pie-marca span a { color:inherit; }
 .respuesta { margin:0; min-height:1.5em; color:var(--madera); font-weight:600; }
 @media (max-width:860px) { .dos { grid-template-columns:1fr; align-items:start; } }
 

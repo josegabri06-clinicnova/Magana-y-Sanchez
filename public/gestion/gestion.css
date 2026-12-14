@@ -164,3 +164,20 @@ dialog::backdrop { background:rgb(29 19 11 / .4); }
 @media (max-width:760px) { .aviso-flotante { bottom:96px; width:calc(100vw - 24px); justify-content:space-between; } }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; } }
 @media (max-width:600px) { .totales { gap:8px; } .total { padding:10px 10px; } .total b { font-size:16px; } .mes h1 { min-width:0; font-size:20px; } }
+
+/* Solicitudes de presupuesto */
+.globo { min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:#c0392b; color:#fff; font:700 12px/20px -apple-system, sans-serif; font-style:normal; text-align:center; }
+@media (max-width:760px) { .pestanas button { position:relative; } .globo { position:absolute; top:2px; right:calc(50% - 26px); } .pestanas button { font-size:11px; padding:6px 2px; } }
+.solicitudes { display:grid; gap:12px; }
+.sol { background:#fff; border:1px solid var(--borde); border-radius:18px; padding:16px 18px; box-shadow:var(--sombra); display:grid; gap:8px; }
+.sol.atendida { opacity:.65; box-shadow:none; }
+.sol-cab { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; }
+.sol-cab b { font:600 18px var(--titular); }
+.sol-cab span { color:var(--suave); font-size:14px; }
+.sol-tipo { display:inline-block; padding:2px 10px; border-radius:999px; background:var(--crema); color:var(--madera); font-size:13px; font-weight:700; }
+.sol p { margin:0; white-space:pre-wrap; }
+.sol-acciones { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+.sol-acciones a, .sol-acciones button { display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:11px; border:1px solid var(--borde); background:#fff; color:var(--madera); font-weight:700; font-size:14px; text-decoration:none; cursor:pointer; }
+.sol-acciones .principal { background:var(--madera); border-color:var(--madera); color:#fff; }
+.sol-correo { font-size:13px; color:var(--suave); }
+.nota-sol { margin:0; color:var(--suave); font-size:14px; }

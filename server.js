@@ -1,4 +1,6 @@
-import { crearAlmacen, modificar, publico, csv, guardarMovimiento, borrarMovimiento, guardarCliente, borrarCliente, ErrorRegistro } from './lib/registro.js';
+import { crearAlmacen, modificar, publico, csv, guardarMovimiento, borrarMovimiento, guardarCliente, borrarCliente, ErrorRegistro,
+  validarSolicitud, guardarSolicitud, marcarSolicitud, borrarSolicitud } from './lib/registro.js';
+import { enviarSolicitud } from './lib/correo.js';
 import http from 'node:http';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -22,6 +24,13 @@ const ESTATICOS = {
   '/web/roble.jpg': ['web/roble.jpg', 'image/jpeg'], '/web/nogal.jpg': ['web/nogal.jpg', 'image/jpeg'],
   '/web/pino.jpg': ['web/pino.jpg', 'image/jpeg'], '/web/cerezo.jpg': ['web/cerezo.jpg', 'image/jpeg'],
   '/web/proyectos.js': ['web/proyectos.js', 'text/javascript'],
+  '/tarjeta/enrique': ['tarjeta/enrique.html', 'text/html'], '/tarjeta/manuel': ['tarjeta/manuel.html', 'text/html'],
+  '/tarjeta/tarjeta.css': ['tarjeta/tarjeta.css', 'text/css'], '/tarjeta/tarjeta.js': ['tarjeta/tarjeta.js', 'text/javascript'], '/tarjeta/sw.js': ['tarjeta/sw.js', 'text/javascript'],
+  '/tarjeta/enrique.vcf': ['tarjeta/enrique.vcf', 'text/vcard'], '/tarjeta/manuel.vcf': ['tarjeta/manuel.vcf', 'text/vcard'],
+  '/tarjeta/enrique.webmanifest': ['tarjeta/enrique.webmanifest', 'application/manifest+json'], '/tarjeta/manuel.webmanifest': ['tarjeta/manuel.webmanifest', 'application/manifest+json'],
+  '/tarjeta/qr-enrique.png': ['tarjeta/qr-enrique.png', 'image/png'], '/tarjeta/qr-manuel.png': ['tarjeta/qr-manuel.png', 'image/png'],
+  '/tarjeta/icono-180.png': ['tarjeta/icono-180.png', 'image/png'], '/tarjeta/icono-192.png': ['tarjeta/icono-192.png', 'image/png'],
+  '/tarjeta/icono-512.png': ['tarjeta/icono-512.png', 'image/png'], '/tarjeta/icono-maskable.png': ['tarjeta/icono-maskable.png', 'image/png'],
   '/web/listones.glb': ['web/listones.glb', 'model/gltf-binary'], '/web/muestras.glb': ['web/muestras.glb', 'model/gltf-binary'],
   '/gestion/gestion.css': ['gestion/gestion.css', 'text/css'], '/gestion/gestion.js': ['gestion/gestion.js', 'text/javascript'],
   '/acceso.css': ['acceso.css', 'text/css'], '/acceso.js': ['acceso.js', 'text/javascript'], '/app.js': ['app.js', 'text/javascript'], '/estilo.css': ['estilo.css', 'text/css'],
@@ -96,6 +105,7 @@ export function crearManejador(env = process.env, opciones = {}) {
   const llamadas = [];
   const cerradas = new Set();   // sesiones cerradas con «Cerrar sesión» en esta instancia
   const fallos = [];
+  const envios = new Map();   // IP -> marcas de tiempo de solicitudes enviadas (antispam)
   const enVercel = env.VERCEL === '1';
   const secreto = () => createHash('sha256').update(`ms-sesion:${env.SESSION_SECRET || ''}:${env.ADMIN_PASSWORD}`).digest();
   const firmar = (caduca) => `${caduca}.${createHmac('sha256', secreto()).update(String(caduca)).digest('hex')}`;
@@ -118,7 +128,7 @@ export function crearManejador(env = process.env, opciones = {}) {
   };
   return async (req, res) => {
     const enviar = (codigo, datos, tipo = 'application/json', extra = {}) => {
-      const texto = /^(text\/|application\/json)/.test(tipo);
+      const texto = /^(text\/|application\/(json|manifest\+json))/.test(tipo);
       res.writeHead(codigo, { ...CABECERAS, ...extra, 'content-type': texto ? `${tipo}; charset=utf-8` : tipo });
       res.end(tipo === 'application/json' ? JSON.stringify(datos) : datos);
     };
@@ -153,6 +163,21 @@ export function crearManejador(env = process.env, opciones = {}) {
         return enviar(200, { ok: true }, 'application/json',
           { 'set-cookie': `${COOKIE}=${token}; ${atributos}; Max-Age=${DURACION_SESION / 1000}` });
       }
+      // Solicitud de presupuesto desde la web pública (sin sesión)
+      if (req.method === 'POST' && ruta === '/api/contacto') {
+        const cuerpo = await leerJson(req, 6_000);
+        if (cuerpo.empresa) return enviar(200, { ok: true });   // campo trampa: solo lo rellenan los robots
+        const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+        const ahora = Date.now(), marcas = (envios.get(ip) || []).filter((t) => ahora - t < 10 * 60_000);
+        if (marcas.length >= 4) return enviar(429, { error: 'Has enviado varias solicitudes seguidas; llámanos o espera unos minutos' });
+        const solicitud = validarSolicitud(cuerpo);
+        envios.set(ip, [...marcas, ahora]);
+        const a = await almacen();
+        const { id } = await modificar(a, guardarSolicitud, solicitud);
+        const correo = await enviarSolicitud(env, solicitud, opciones.fetch).catch((e) => { console.error(e.message); return 'error'; });
+        await modificar(a, marcarSolicitud, { id, correo }).catch(() => {});
+        return enviar(200, { ok: true });
+      }
       if (req.method === 'POST' && ruta === '/api/salir') {
         const t = leerCookie(req);
         if (t) cerradas.add(t);
@@ -163,7 +188,8 @@ export function crearManejador(env = process.env, opciones = {}) {
       // ---- Registro del taller (clientes, ingresos y gastos) ----
       if (ruta.startsWith('/api/registro')) {
         const OPS = { '/api/registro/movimiento': guardarMovimiento, '/api/registro/movimiento/borrar': borrarMovimiento,
-          '/api/registro/cliente': guardarCliente, '/api/registro/cliente/borrar': borrarCliente };
+          '/api/registro/cliente': guardarCliente, '/api/registro/cliente/borrar': borrarCliente,
+          '/api/registro/solicitud': marcarSolicitud, '/api/registro/solicitud/borrar': borrarSolicitud };
         if (req.method === 'GET' && ruta === '/api/registro') return enviar(200, publico((await (await almacen()).leer()).datos));
         if (req.method === 'GET' && ruta === '/api/registro/excel') {
           const nombre = `magana-y-sanchez-${new Date().toISOString().slice(0, 10)}.csv`;

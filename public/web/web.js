@@ -23,9 +23,22 @@
   }), { threshold: 0.15 });
   $$('.rv').forEach((el) => vista.observe(el));
 
-  $('#formulario').addEventListener('submit', (e) => {
+  $('#formulario').addEventListener('submit', async (e) => {
     e.preventDefault();
-    $('#respuesta').textContent = 'Gracias. Esta versión de la web todavía no envía el formulario: llámanos o escríbenos mientras tanto.';
+    const f = e.currentTarget, r = $('#respuesta'), b = f.querySelector('button[type="submit"]');
+    r.classList.remove('mal');
+    if (!f.nombre.value.trim() || !f.telefono.value.trim()) { r.classList.add('mal'); r.textContent = 'Déjanos tu nombre y un teléfono para llamarte.'; return; }
+    if (!f.acepto.checked) { r.classList.add('mal'); r.textContent = 'Marca la casilla para que podamos contactarte.'; return; }
+    b.disabled = true; r.textContent = 'Enviando…';
+    try {
+      const resp = await fetch('/api/contacto', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+        nombre: f.nombre.value, telefono: f.telefono.value, email: f.email.value, tipo: f.tipo.value, mensaje: f.mensaje.value, empresa: f.empresa.value, acepto: f.acepto.checked }) });
+      const d = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(d.error || 'No se ha podido enviar');
+      f.reset(); r.textContent = '¡Recibido! Te llamaremos lo antes posible para ver tu proyecto.';
+    } catch (err) {
+      r.classList.add('mal'); r.textContent = `${err.message}. También puedes llamarnos al 605 787 912 o al 663 081 922.`;
+    } finally { b.disabled = false; }
   });
 
   // La frase del manifiesto se parte en palabras (las <em> se conservan como una sola pieza)
