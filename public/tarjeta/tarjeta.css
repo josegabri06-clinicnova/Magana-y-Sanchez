@@ -1,3 +1,4 @@
+[hidden] { display:none !important; }
 /* Tarjetas de visita de Magaña y Sánchez: tarjeta 3D (frente crema con el monograma, dorso de nogal con el QR)
    pensada para abrirse como app desde la pantalla de inicio del iPhone. */
 :root { color-scheme:dark; --fondo:#1d130b; --fondo2:#2c1c10; --crema:#faeadb; --tinta:#f6ead9; --suave:#c8b298; --roble:#e0a86f; --madera:#664320;
