@@ -9,9 +9,15 @@ el programa calcula con reglas exactas el despiece, el corte y el presupuesto.
     node server.js
 
 - **http://localhost:4321** es la web pública de la carpintería.
-- **http://localhost:4321/admin** es el panel de administración (la webapp). Pide la contraseña de
-  `ADMIN_PASSWORD`; sin ella configurada no se puede entrar. La sesión dura 12 horas y se cierra con «Cerrar sesión».
-  Sin claves de IA el panel funciona en modo ejemplo.
+- **http://localhost:4321/admin** es el panel de administración: un panel sencillo para apuntar ingresos y gastos
+  por cliente y trabajo, ver los movimientos de cada mes, los clientes y un resumen mensual con gráficas.
+  Pide la contraseña de `ADMIN_PASSWORD`; sin ella configurada no se puede entrar. La sesión dura 12 horas.
+  En «Más» se descarga todo como CSV para abrirlo en Excel.
+- **http://localhost:4321/admin/herramientas** es el panel antiguo (diseño con IA, despiece, visitas, cobros…).
+
+Los apuntes se guardan en `datos/registro.json` en local y en un Blob privado de Vercel (`registro/datos.json`)
+al publicarlo. Cada escritura comprueba que nadie haya cambiado el registro entretanto, y cada día, antes del primer
+cambio, se guarda una copia en `registro/copias/AAAA-MM-DD.json`.
 
 ## Web pública y modelos 3D
 

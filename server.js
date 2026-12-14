@@ -1,3 +1,4 @@
+import { crearAlmacen, modificar, publico, csv, guardarMovimiento, borrarMovimiento, guardarCliente, borrarCliente, ErrorRegistro } from './lib/registro.js';
 import http from 'node:http';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -21,6 +22,7 @@ const ESTATICOS = {
   '/web/roble.jpg': ['web/roble.jpg', 'image/jpeg'], '/web/nogal.jpg': ['web/nogal.jpg', 'image/jpeg'],
   '/web/pino.jpg': ['web/pino.jpg', 'image/jpeg'], '/web/cerezo.jpg': ['web/cerezo.jpg', 'image/jpeg'],
   '/web/listones.glb': ['web/listones.glb', 'model/gltf-binary'], '/web/muestras.glb': ['web/muestras.glb', 'model/gltf-binary'],
+  '/gestion/gestion.css': ['gestion/gestion.css', 'text/css'], '/gestion/gestion.js': ['gestion/gestion.js', 'text/javascript'],
   '/acceso.css': ['acceso.css', 'text/css'], '/acceso.js': ['acceso.js', 'text/javascript'], '/app.js': ['app.js', 'text/javascript'], '/estilo.css': ['estilo.css', 'text/css'],
   '/ui.js': ['ui.js', 'text/javascript'], '/datos.js': ['datos.js', 'text/javascript'], '/panel.js': ['panel.js', 'text/javascript'],
   '/ficha.js': ['ficha.js', 'text/javascript'], '/informe.js': ['informe.js', 'text/javascript'],
@@ -32,7 +34,7 @@ const ESTATICOS = {
   '/monograma-limpio.png': ['monograma-limpio.png', 'image/png'], '/monograma.png': ['monograma.png', 'image/png'],
 };
 // El panel vive fuera de public/ para que ningún servidor estático lo entregue sin sesión.
-const PRIVADAS = { '/admin': ['../privado/panel.html', 'text/html'] };
+const PRIVADAS = { '/admin': ['../privado/gestion.html', 'text/html'], '/admin/herramientas': ['../privado/panel.html', 'text/html'] };
 const ACCESO = ['acceso.html', 'text/html'];
 const COOKIE = 'ms_sesion';
 const DURACION_SESION = 12 * 60 * 60 * 1000;
@@ -86,7 +88,10 @@ async function leerJson(req, maximo = 20_000) {
 
 // La sesión va firmada en la propia cookie (caducidad + HMAC), así funciona también en Vercel,
 // donde cada petición puede caer en una instancia distinta y no hay memoria compartida.
-export function crearManejador(env = process.env) {
+export function crearManejador(env = process.env, opciones = {}) {
+  let almacenListo;
+  const almacen = () => (almacenListo ||= (opciones.almacen ? Promise.resolve(opciones.almacen) : crearAlmacen(env))
+    .catch((e) => { almacenListo = null; throw e; }));
   const llamadas = [];
   const cerradas = new Set();   // sesiones cerradas con «Cerrar sesión» en esta instancia
   const fallos = [];
@@ -148,6 +153,20 @@ export function crearManejador(env = process.env) {
       }
       // Todo lo demás de la API es del panel de administración.
       if (ruta.startsWith('/api/') && !conSesion(req)) return enviar(401, { error: 'Inicia sesión en el panel de administración' });
+      // ---- Registro del taller (clientes, ingresos y gastos) ----
+      if (ruta.startsWith('/api/registro')) {
+        const OPS = { '/api/registro/movimiento': guardarMovimiento, '/api/registro/movimiento/borrar': borrarMovimiento,
+          '/api/registro/cliente': guardarCliente, '/api/registro/cliente/borrar': borrarCliente };
+        if (req.method === 'GET' && ruta === '/api/registro') return enviar(200, publico((await (await almacen()).leer()).datos));
+        if (req.method === 'GET' && ruta === '/api/registro/excel') {
+          const nombre = `magana-y-sanchez-${new Date().toISOString().slice(0, 10)}.csv`;
+          return enviar(200, csv((await (await almacen()).leer()).datos), 'text/csv', { 'content-disposition': `attachment; filename="${nombre}"` });
+        }
+        if (req.method === 'POST' && OPS[ruta]) {
+          const { datos, id } = await modificar(await almacen(), OPS[ruta], await leerJson(req, 20_000));
+          return enviar(200, { id, ...publico(datos) });
+        }
+      }
       if (req.method === 'GET' && ruta === '/api/estado') return enviar(200, { proveedores: disponibles(env), precios: PRECIOS_EJEMPLO });
       if (req.method === 'POST' && ruta === '/api/disenar') {
         const cuerpo = await leerJson(req);
@@ -173,7 +192,7 @@ export function crearManejador(env = process.env) {
       if (req.method === 'POST' && ruta === '/api/pedido') return enviar(200, calcularPedido(await leerJson(req, 150_000)));
       return enviar(404, { error: 'No encontrado' });
     } catch (e) {
-      if (e instanceof ErrorDatos) return enviar(400, { error: e.message });
+      if (e instanceof ErrorDatos || e instanceof ErrorRegistro) return enviar(400, { error: e.message });
       console.error(e.message);
       return enviar(500, { error: 'Error interno' });
     }

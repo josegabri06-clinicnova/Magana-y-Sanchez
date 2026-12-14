@@ -32,7 +32,7 @@ test('con la contraseña correcta se entra al panel y al salir se cierra la sesi
     const galleta = r.headers.get('set-cookie');
     assert.match(galleta, /HttpOnly/); assert.match(galleta, /SameSite=Strict/);
     const cookie = galleta.split(';')[0];
-    assert.match(await (await fetch(url + '/admin', { headers: { cookie } })).text(), /v-panel/);
+    assert.match(await (await fetch(url + '/admin', { headers: { cookie } })).text(), /id="v-apuntar"/);
     assert.equal((await fetch(url + '/api/estado', { headers: { cookie } })).status, 200);
     await fetch(url + '/api/salir', json({}, { cookie }));
     assert.equal((await fetch(url + '/api/estado', { headers: { cookie } })).status, 401);
@@ -73,7 +73,7 @@ test('en Vercel acepta su dominio, lee la ruta de ?__ruta= y marca la cookie com
     const galleta = r.headers.get('set-cookie');
     assert.match(galleta, /Secure/);
     const cookie = galleta.split(';')[0];
-    assert.match(await (await fetch(url + '/api/index?__ruta=/admin', { headers: { cookie, ...host } })).text(), /v-panel/);
+    assert.match(await (await fetch(url + '/api/index?__ruta=/admin', { headers: { cookie, ...host } })).text(), /id="v-apuntar"/);
     assert.equal((await fetch(url + '/api/index?__ruta=/api/estado', { headers: host })).status, 401);
     // una cookie manipulada no sirve
     const falsa = cookie.replace(/\.(.)/, (m, c) => '.' + (c === 'a' ? 'b' : 'a'));

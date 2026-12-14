@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fdf8f3">
+<link rel="icon" href="/monograma.png">
+<link rel="apple-touch-icon" href="/monograma.png">
+<title>Panel · Magaña y Sánchez</title>
+<link rel="stylesheet" href="/gestion/gestion.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="/admin"><img src="/monograma-limpio.png" alt="" width="40" height="33"><span>Magaña y Sánchez</span></a>
+  <nav class="pestanas" aria-label="Secciones">
+    <button type="button" data-vista="apuntar" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Apuntar</button>
+    <button type="button" data-vista="movimientos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Movimientos</button>
+    <button type="button" data-vista="clientes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Clientes</button>
+    <button type="button" data-vista="resumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>Resumen</button>
+  </nav>
+  <details class="menu">
+    <summary aria-label="Más opciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></summary>
+    <div class="menu-lista">
+      <a href="/api/registro/excel" download>Descargar Excel (CSV)</a>
+      <a href="/admin/herramientas">Herramientas avanzadas</a>
+      <a href="/">Ver la web</a>
+      <button type="button" id="salir">Cerrar sesión</button>
+    </div>
+  </details>
+</header>
+
+<main>
+  <section id="v-apuntar" class="vista">
+    <div class="apuntar">
+      <form id="f-apunte" class="tarjeta" novalidate></form>
+      <aside class="tarjeta ultimos">
+        <h2>Últimos apuntes</h2>
+        <ul id="ultimos" class="lista"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <section id="v-movimientos" class="vista" hidden>
+    <div class="cabeza">
+      <div class="mes"><button type="button" class="mes-ant" aria-label="Mes anterior">‹</button><h1 class="mes-nombre"></h1><button type="button" class="mes-sig" aria-label="Mes siguiente">›</button></div>
+      <div class="filtros" role="group" aria-label="Filtrar">
+        <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+        <button type="button" data-filtro="ingreso" aria-pressed="false">Ingresos</button>
+        <button type="button" data-filtro="gasto" aria-pressed="false">Gastos</button>
+      </div>
+      <input type="search" id="buscar-mov" placeholder="Buscar cliente o trabajo" aria-label="Buscar">
+    </div>
+    <div class="totales" id="mov-totales"></div>
+    <div id="mov-lista"></div>
+  </section>
+
+  <section id="v-clientes" class="vista" hidden>
+    <div class="cabeza">
+      <h1>Clientes</h1>
+      <input type="search" id="buscar-cli" placeholder="Buscar cliente" aria-label="Buscar cliente">
+      <button type="button" class="boton" id="nuevo-cliente">Nuevo cliente</button>
+    </div>
+    <ul id="cli-lista" class="lista clientes"></ul>
+  </section>
+
+  <section id="v-resumen" class="vista" hidden>
+    <div class="cabeza">
+      <div class="mes"><button type="button" class="mes-ant" aria-label="Mes anterior">‹</button><h1 class="mes-nombre"></h1><button type="button" class="mes-sig" aria-label="Mes siguiente">›</button></div>
+      <p class="ano" id="res-ano"></p>
+    </div>
+    <div class="kpis" id="res-kpis"></div>
+    <article class="tarjeta grafica">
+      <div class="graf-cab"><h2>Últimos 12 meses</h2><p class="leyenda"><i class="ing"></i>Ingresos <i class="gas"></i>Gastos</p></div>
+      <div class="fig" id="g-meses"><svg role="img" aria-label="Ingresos y gastos de los últimos 12 meses"></svg><div class="pop" hidden></div></div>
+      <details class="como-tabla"><summary>Ver como tabla</summary><div class="scroll"><table id="t-meses"></table></div></details>
+    </article>
+    <div class="dos">
+      <article class="tarjeta"><h2>Gastos por categoría</h2><div id="g-categorias" class="barras"></div></article>
+      <article class="tarjeta"><h2>Ingresos por cliente</h2><div id="g-clientes" class="barras"></div></article>
+    </div>
+    <article class="tarjeta"><h2>Trabajos del mes</h2><div class="scroll"><table id="t-trabajos" class="tabla"></table></div></article>
+  </section>
+</main>
+
+<dialog id="d-mov" aria-labelledby="d-mov-t">
+  <form method="dialog" class="dialogo-cab"><h2 id="d-mov-t">Editar apunte</h2><button aria-label="Cerrar">✕</button></form>
+  <form id="f-editar" novalidate></form>
+</dialog>
+
+<dialog id="d-cli" aria-labelledby="d-cli-t">
+  <form method="dialog" class="dialogo-cab"><h2 id="d-cli-t">Cliente</h2><button aria-label="Cerrar">✕</button></form>
+  <form id="f-cliente" class="campos" novalidate>
+    <label>Nombre<input name="nombre" required maxlength="80" autocomplete="off"></label>
+    <label>Teléfono<input name="telefono" type="tel" maxlength="30" autocomplete="off"></label>
+    <label>Nota<textarea name="nota" rows="2" maxlength="300"></textarea></label>
+    <p class="error" role="alert"></p>
+    <div class="acciones"><button type="button" class="peligro" id="cli-borrar">Borrar cliente</button><button class="boton">Guardar</button></div>
+  </form>
+  <div id="cli-detalle"></div>
+</dialog>
+
+<div class="aviso-flotante" id="toast" role="status" hidden></div>
+<datalist id="l-clientes"></datalist>
+<datalist id="l-trabajos"></datalist>
+<script type="module" src="/gestion/gestion.js"></script>
+</body>
+</html>
