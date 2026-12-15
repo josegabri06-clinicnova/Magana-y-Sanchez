@@ -6,6 +6,9 @@
 export const NEGOCIO = {
   nombre: 'Magaña y Sánchez Carpintería de Madera', // nombre tal cual está en Google Maps
   marca: 'Magaña y Sánchez',
+  // Titular de la web (aviso legal y protección de datos): autónomo.
+  titular: 'Enrique Sánchez González',
+  nif: '49275709A',
   url: 'https://www.xn--magaaysanchez-lkb.com', // www.magañaysanchez.com en punycode
   dominioVisible: 'magañaysanchez.com',
   telefono: '+34605787912',

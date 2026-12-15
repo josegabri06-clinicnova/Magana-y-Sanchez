@@ -48,6 +48,16 @@ Si el navegador no tiene WebGL, la web muestra el logo plano y todo lo demás fu
 El formulario de contacto de la web todavía no envía nada, y teléfono, correo y dirección están por rellenar.
 
 
+## Páginas legales
+
+`/aviso-legal`, `/politica-de-privacidad` y `/politica-de-cookies` se generan con `node seo/generar.mjs` a partir de
+`seo/datos.mjs` (titular: Enrique Sánchez González, autónomo, y su NIF). Van con `noindex` y enlazadas desde el pie
+de todas las páginas y desde el formulario, que muestra la información básica de protección de datos.
+La web no usa cookies de análisis ni de publicidad, así que no necesita aviso de cookies; si algún día se añaden
+(Google Analytics, píxeles…), habrá que poner un banner que pida permiso antes y actualizar la política de cookies.
+Las solicitudes del formulario se borran solas al cabo de un año, como dice la política de privacidad.
+Si cambia el texto legal, actualiza `LEGAL_FECHA` en `seo/generar.mjs`.
+
 ## Solicitudes de presupuesto por correo
 
 El formulario de la web (`/api/contacto`) guarda cada solicitud en la pestaña **Solicitudes** del panel y además la manda a **maganaysanchez@gmail.com** con [Resend](https://resend.com):

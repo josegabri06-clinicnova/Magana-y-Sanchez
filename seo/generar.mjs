@@ -44,6 +44,7 @@ const migas = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.ma
 const faqLD = (lista) => ({ '@type': 'FAQPage', mainEntity: lista.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
 // ---------- Plantilla común ----------
+const ENLACES_LEGALES = '<a href="/aviso-legal">Aviso legal</a> · <a href="/politica-de-privacidad">Privacidad</a> · <a href="/politica-de-cookies">Cookies</a>';
 const cabecera = `<header class="cab"><a class="marca" href="/"><img src="/monograma-limpio.png" alt="" width="46" height="38"><b>${esc(N.marca)}</b></a>
   <nav class="menu" aria-label="Secciones"><a href="/#servicios">Servicios</a><a href="/zona-de-trabajo">Zona</a><a href="/preguntas-frecuentes">Preguntas</a><a href="/#contacto">Contacto</a></nav>
   <a class="boton llamar" href="tel:${N.telefono}">Llamar ${N.telefonoVisible}</a></header>`;
@@ -53,12 +54,12 @@ const pie = `<footer class="pie"><div class="ancho pie-rejilla">
     <p><a href="${N.mapa}" rel="noopener">Ver en Google Maps</a> · <a href="${N.instagram}" rel="noopener">Instagram ${N.instagramUsuario}</a></p></div>
   <nav aria-label="Servicios"><b>Servicios</b>${SERVICIOS.map((s) => `<a href="/${s.slug}">${esc(s.corto)}</a>`).join('')}</nav>
   <nav aria-label="Información"><b>Información</b><a href="/">Inicio</a><a href="/zona-de-trabajo">Zona de trabajo</a><a href="/preguntas-frecuentes">Preguntas frecuentes</a><a href="/#contacto">Pedir presupuesto</a></nav>
-</div><p class="ancho pie-legal">© ${new Date().getFullYear()} ${esc(N.marca)} · Carpintería a medida en Murcia desde ${N.desde}</p></footer>`;
+</div><p class="ancho pie-legal">© ${new Date().getFullYear()} ${esc(N.marca)} · Carpintería a medida en Murcia desde ${N.desde} · ${ENLACES_LEGALES}</p></footer>`;
 const llamada = (texto = '¿Hablamos de tu proyecto?') => `<section class="llamada"><div class="ancho"><h2>${texto}</h2>
   <p>Vamos a medir y te damos un presupuesto cerrado, sin compromiso. ${esc(N.horarioVisible)}.</p>
   <div class="ctas"><a class="boton" href="tel:${N.telefono}">Llamar al ${N.telefonoVisible}</a><a class="boton claro" href="${N.whatsapp}?text=${encodeURIComponent('Hola, quería pedir presupuesto para un trabajo de carpintería.')}" rel="noopener">Escribir por WhatsApp</a></div></div></section>`;
 
-function pagina({ ruta, titulo, descripcion, cuerpo, grafo, imagen = 'og.jpg' }) {
+function pagina({ ruta, titulo, descripcion, cuerpo, grafo, imagen = 'og.jpg', robots = 'index, follow, max-image-preview:large, max-snippet:-1' }) {
   const url = `${N.url}/${ruta}`;
   return `<!DOCTYPE html>
 <html lang="es">
@@ -68,7 +69,7 @@ function pagina({ ruta, titulo, descripcion, cuerpo, grafo, imagen = 'og.jpg' })
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(descripcion)}">
 <link rel="canonical" href="${url}">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="robots" content="${robots}">
 <meta name="theme-color" content="#faeadb">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
@@ -186,6 +187,153 @@ ${llamada('¿Tienes otra pregunta?')}`,
 </section>
 ${llamada()}`,
     grafo: [{ '@type': 'WebPage', '@id': url, url, name: 'Zona de trabajo', isPartOf: { '@id': `${N.url}/#web` }, about: { '@id': ID }, inLanguage: 'es-ES', dateModified: HOY }, migas(items)],
+  })]);
+}
+
+// ---------- Páginas legales: aviso legal (LSSI-CE), privacidad (RGPD/LOPDGDD) y cookies ----------
+// Cambia LEGAL_FECHA cuando cambie el contenido de estas páginas (no se pone sola para que no varíe en cada generación).
+const LEGAL_FECHA = '15 de diciembre de 2026';
+const domicilio = `${N.calle}, ${N.cp} ${N.pedania}, ${N.localidad}`;
+const contactoLegal = `<a href="mailto:${N.correo}">${N.correo}</a>`;
+const LEGALES = [
+  {
+    ruta: 'aviso-legal',
+    titulo: 'Aviso legal | Magaña y Sánchez',
+    h1: 'Aviso legal',
+    descripcion: `Aviso legal de ${N.dominioVisible}: datos del titular de la web de Magaña y Sánchez, carpintería a medida en Murcia, y condiciones de uso.`,
+    cuerpo: `
+<p>En cumplimiento de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), te informamos de quién está detrás de esta web y de las condiciones para usarla.</p>
+<h2>Titular de la web</h2>
+<dl class="ficha-legal">
+  <dt>Titular</dt><dd>${esc(N.titular)}, trabajador autónomo</dd>
+  <dt>Nombre comercial</dt><dd>${esc(N.nombre)} («${esc(N.marca)}»)</dd>
+  <dt>NIF</dt><dd>${esc(N.nif)}</dd>
+  <dt>Domicilio</dt><dd>${esc(domicilio)}</dd>
+  <dt>Teléfono</dt><dd><a href="tel:${N.telefono}">${N.telefonoVisible}</a></dd>
+  <dt>Correo electrónico</dt><dd>${contactoLegal}</dd>
+  <dt>Actividad</dt><dd>Carpintería de madera a medida: diseño, fabricación en taller propio y montaje de cocinas, armarios, puertas, escaleras y muebles.</dd>
+  <dt>Sitio web</dt><dd>${esc(N.dominioVisible)}</dd>
+</dl>
+<h2>Uso de la web</h2>
+<p>Esta web da a conocer los trabajos y servicios de ${esc(N.marca)} y permite pedir presupuesto. Al navegar por ella te comprometes a usarla de buena fe y conforme a la ley: no introducir datos falsos o de otras personas en el formulario, no intentar acceder a las zonas privadas (como el panel de administración) y no dañar ni sobrecargar el sitio.</p>
+<h2>Información, precios y presupuestos</h2>
+<p>Los textos, fotos, plazos y precios que aparecen en la web son orientativos. No suponen una oferta vinculante: el precio y las condiciones de cada trabajo son los del presupuesto por escrito que te damos después de ver y medir el hueco, y el encargo se formaliza cuando lo aceptas.</p>
+<h2>Propiedad intelectual e industrial</h2>
+<p>Los textos, las fotografías de los trabajos, el monograma y el logotipo, los modelos 3D y el diseño de esta web pertenecen a ${esc(N.titular)} o se usan con permiso de sus autores. No está permitido copiarlos, distribuirlos ni usarlos con fines comerciales sin autorización por escrito. Puedes compartir enlaces a la web y ver o imprimir sus páginas para uso personal.</p>
+<p>La web usa la biblioteca Three.js, publicada con licencia MIT.</p>
+<h2>Responsabilidad</h2>
+<p>Cuidamos que la información sea correcta y esté al día, pero puede contener errores o quedar desactualizada; si ves alguno, avísanos. No respondemos de los daños causados por un mal uso de la web, por interrupciones técnicas ajenas a nosotros ni por virus u otros elementos dañinos introducidos por terceros pese a las medidas de seguridad.</p>
+<h2>Enlaces a otras webs</h2>
+<p>La web enlaza con servicios de terceros como Google Maps, Instagram y WhatsApp. Al pulsar esos enlaces sales de nuestra web y se aplican las condiciones y la política de privacidad de cada servicio, de las que no somos responsables.</p>
+<h2>Protección de datos y cookies</h2>
+<p>Cómo tratamos los datos que nos envías se explica en la <a href="/politica-de-privacidad">política de privacidad</a>, y qué cookies usa la web, en la <a href="/politica-de-cookies">política de cookies</a>.</p>
+<h2>Legislación aplicable</h2>
+<p>Este aviso legal se rige por la ley española. Si surge algún conflicto y eres consumidor, serán competentes los juzgados y tribunales de tu domicilio; en los demás casos, los de Murcia.</p>`,
+  },
+  {
+    ruta: 'politica-de-privacidad',
+    titulo: 'Política de privacidad | Magaña y Sánchez',
+    h1: 'Política de privacidad',
+    descripcion: `Cómo trata ${N.marca} los datos personales de quienes piden presupuesto o contratan sus trabajos de carpintería, y cómo ejercer tus derechos.`,
+    cuerpo: `
+<p>Aquí te explicamos qué datos personales recogemos, para qué los usamos y qué derechos tienes, conforme al Reglamento General de Protección de Datos (RGPD, Reglamento UE 2016/679) y a la Ley Orgánica 3/2018 de Protección de Datos y garantía de los derechos digitales (LOPDGDD).</p>
+<h2>Responsable del tratamiento</h2>
+<dl class="ficha-legal">
+  <dt>Responsable</dt><dd>${esc(N.titular)} («${esc(N.marca)}»)</dd>
+  <dt>NIF</dt><dd>${esc(N.nif)}</dd>
+  <dt>Dirección</dt><dd>${esc(domicilio)}</dd>
+  <dt>Teléfono</dt><dd><a href="tel:${N.telefono}">${N.telefonoVisible}</a></dd>
+  <dt>Correo electrónico</dt><dd>${contactoLegal}</dd>
+</dl>
+<h2>Qué datos tratamos</h2>
+<ul>
+  <li><b>Formulario de presupuesto</b>: nombre, teléfono, correo electrónico (opcional), el tipo de trabajo y lo que nos cuentes en el mensaje.</li>
+  <li><b>Llamadas, WhatsApp y correo</b>: los datos que nos des al contactarnos por esas vías.</li>
+  <li><b>Clientes</b>: los necesarios para preparar el presupuesto, hacer el trabajo, cobrarlo y emitir la factura (nombre, teléfono, dirección de la obra, medidas y, para la factura, NIF y dirección fiscal).</li>
+  <li><b>Datos técnicos</b>: al enviar el formulario, nuestro servidor usa de forma temporal la dirección IP para frenar envíos masivos (spam). El proveedor de alojamiento guarda además registros técnicos de acceso durante un tiempo breve por seguridad.</li>
+</ul>
+<p>No pedimos datos especialmente protegidos. Por favor, no los incluyas en el mensaje.</p>
+<h2>Para qué los usamos y con qué base legal</h2>
+<ul>
+  <li><b>Atender tu solicitud y darte presupuesto</b>: llamarte, ir a medir y preparar la propuesta. Base legal: tu consentimiento, que das al marcar la casilla del formulario, y la aplicación de medidas precontractuales a petición tuya (art. 6.1.a y 6.1.b RGPD).</li>
+  <li><b>Hacer el trabajo encargado, cobrarlo y facturarlo</b>. Base legal: la ejecución del contrato (art. 6.1.b RGPD) y el cumplimiento de obligaciones legales fiscales y contables (art. 6.1.c RGPD).</li>
+  <li><b>Proteger la web y el formulario frente a abusos</b>. Base legal: nuestro interés legítimo en mantener el servicio seguro (art. 6.1.f RGPD).</li>
+</ul>
+<p>No usamos tus datos para enviarte publicidad, no elaboramos perfiles y no tomamos decisiones automatizadas sobre ti.</p>
+<h2>Cuánto tiempo los guardamos</h2>
+<ul>
+  <li><b>Solicitudes de presupuesto que no terminan en encargo</b>: el tiempo necesario para atenderlas y, como máximo, un año; después se borran.</li>
+  <li><b>Clientes</b>: mientras dure el trabajo y, después, durante los plazos que exigen las normas fiscales y mercantiles (en general, hasta seis años) y los necesarios para atender garantías o posibles reclamaciones.</li>
+  <li>Si retiras tu consentimiento o pides que borremos tus datos, dejamos de usarlos, salvo los que la ley nos obligue a conservar.</li>
+</ul>
+<h2>Quién más puede ver tus datos</h2>
+<p>Solo acceden a ellos las personas de ${esc(N.marca)} que atienden tu solicitud o tu encargo. No los vendemos ni los cedemos a terceros, salvo a las Administraciones Públicas cuando una ley lo exija (por ejemplo, la Agencia Tributaria).</p>
+<p>Para que la web funcione contamos con proveedores que tratan los datos solo por cuenta nuestra y siguiendo nuestras instrucciones (encargados del tratamiento):</p>
+<ul>
+  <li><b>Vercel Inc.</b>: alojamiento de la web y almacenamiento de las solicitudes.</li>
+  <li><b>Resend (Plus Five Five, Inc.)</b>: envío por correo electrónico de las solicitudes del formulario a nuestro buzón.</li>
+  <li><b>Google</b>: servicio de correo electrónico (Gmail) en el que recibimos y respondemos los mensajes.</li>
+</ul>
+<p>Algunos de estos proveedores tienen su sede en Estados Unidos. Las transferencias de datos a ese país están amparadas por el Marco de Privacidad de Datos UE-EE. UU. (Data Privacy Framework), al que están adheridos, y por las cláusulas contractuales tipo de la Comisión Europea.</p>
+<p>Si nos escribes por WhatsApp, ese servicio lo presta WhatsApp (Meta), que trata los datos según su propia política de privacidad.</p>
+<h2>Tus derechos</h2>
+<p>Puedes pedirnos en cualquier momento:</p>
+<ul>
+  <li><b>Acceso</b>: saber qué datos tuyos tenemos.</li>
+  <li><b>Rectificación</b>: corregir los que sean inexactos.</li>
+  <li><b>Supresión</b>: que los borremos.</li>
+  <li><b>Oposición</b> y <b>limitación</b> del tratamiento.</li>
+  <li><b>Portabilidad</b>: recibirlos en un formato de uso común.</li>
+  <li><b>Retirar tu consentimiento</b>, sin que afecte a lo hecho antes de retirarlo.</li>
+</ul>
+<p>Para ejercerlos, escríbenos a ${contactoLegal} o por correo postal a ${esc(domicilio)}, indicando qué derecho quieres ejercer. Si es necesario para comprobar tu identidad, te pediremos algún dato adicional. Te responderemos en el plazo máximo de un mes.</p>
+<p>Si crees que no hemos tratado bien tus datos, puedes presentar una reclamación ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" rel="noopener">www.aepd.es</a>).</p>
+<h2>Seguridad</h2>
+<p>La web funciona con conexión cifrada (HTTPS), las solicitudes se guardan en un almacenamiento privado y el panel donde las consultamos está protegido con contraseña.</p>
+<h2>Menores</h2>
+<p>Esta web no está dirigida a menores de 14 años. Si eres menor de esa edad, no nos envíes tus datos.</p>
+<h2>Cambios en esta política</h2>
+<p>Podemos actualizar esta política si cambia la forma en que tratamos los datos o la normativa. La fecha de la última actualización aparece al final de la página.</p>`,
+  },
+  {
+    ruta: 'politica-de-cookies',
+    titulo: 'Política de cookies | Magaña y Sánchez',
+    h1: 'Política de cookies',
+    descripcion: `Qué cookies usa la web de ${N.marca}: solo las técnicas imprescindibles, sin cookies de análisis ni de publicidad.`,
+    cuerpo: `
+<p>Una cookie es un pequeño archivo que una web guarda en tu navegador para recordar información entre visitas. Aquí te contamos cuáles usa esta web, conforme al artículo 22.2 de la LSSI-CE.</p>
+<h2>Esta web no usa cookies de análisis ni de publicidad</h2>
+<p>No usamos herramientas de estadísticas, ni redes publicitarias, ni cookies de terceros que sigan lo que haces. Por eso no te mostramos un aviso para aceptar cookies: las únicas que hay son técnicas, imprescindibles para que funcionen algunas partes del sitio, y la ley no exige pedir consentimiento para ellas.</p>
+<h2>Cookies y almacenamiento que usamos</h2>
+<div class="tabla-legal"><table>
+  <thead><tr><th>Nombre</th><th>Tipo</th><th>Para qué sirve</th><th>Duración</th></tr></thead>
+  <tbody>
+    <tr><td data-label="Nombre"><code>ms_sesion</code></td><td data-label="Tipo">Propia, técnica</td><td data-label="Para qué sirve">Mantiene iniciada la sesión en el panel de administración. Solo se crea cuando el personal de ${esc(N.marca)} entra con su contraseña; a los visitantes de la web no se les instala.</td><td data-label="Duración">12 horas o hasta cerrar la sesión</td></tr>
+    <tr><td data-label="Nombre">Datos del panel</td><td data-label="Tipo">Propio, técnico (almacenamiento local)</td><td data-label="Para qué sirve">Las herramientas internas del panel guardan su trabajo en el navegador del personal de ${esc(N.marca)}. No se usa con los visitantes de la web.</td><td data-label="Duración">Hasta que se borre desde el navegador</td></tr>
+    <tr><td data-label="Nombre">Caché de las tarjetas de visita</td><td data-label="Tipo">Propia, técnica (almacenamiento local)</td><td data-label="Para qué sirve">Si abres nuestras tarjetas de visita digitales (<code>/tarjeta/…</code>), el navegador guarda sus archivos para que se abran también sin conexión. No contiene datos personales.</td><td data-label="Duración">Hasta que la borres desde tu navegador</td></tr>
+  </tbody>
+</table></div>
+<h2>Servicios de terceros</h2>
+<p>Los enlaces a Google Maps, Instagram y WhatsApp no cargan nada mientras navegas por nuestra web. Solo si los pulsas sales a esos servicios, que pueden usar sus propias cookies según sus políticas.</p>
+<h2>Cómo borrar o bloquear las cookies</h2>
+<p>Puedes ver, borrar o bloquear las cookies desde la configuración de tu navegador (en Chrome, Safari, Firefox y Edge está en el apartado de privacidad o de datos de sitios web). Si bloqueas las cookies técnicas, el panel de administración no podrá mantener la sesión iniciada.</p>
+<h2>Cambios</h2>
+<p>Si algún día incorporamos cookies que no sean técnicas, actualizaremos esta página y te pediremos permiso antes de instalarlas.</p>`,
+  },
+];
+for (const l of LEGALES) {
+  const url = `${N.url}/${l.ruta}`;
+  const items = [['Inicio', `${N.url}/`], [l.h1, url]];
+  const otras = LEGALES.filter((o) => o !== l).map((o) => `<a href="/${o.ruta}">${esc(o.h1)}</a>`).join(' · ');
+  paginas.push([`${l.ruta}.html`, pagina({
+    ruta: l.ruta, titulo: l.titulo, descripcion: l.descripcion, robots: 'noindex, follow',
+    cuerpo: `${migasHTML(items)}
+<section class="texto legal ancho">
+<h1>${esc(l.h1)}</h1>
+${l.cuerpo}
+<p class="legal-fecha">Última actualización: ${LEGAL_FECHA}. Ver también: ${otras}.</p>
+</section>`,
+    grafo: [{ '@type': 'WebPage', '@id': url, url, name: l.h1, isPartOf: { '@id': `${N.url}/#web` }, inLanguage: 'es-ES' }, migas(items)],
   })]);
 }
 

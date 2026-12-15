@@ -237,6 +237,11 @@ html.visor-abierto { overflow:hidden; }
 @media (max-width:560px) { .campos-2 { grid-template-columns:1fr; } }
 .formulario .acepto { display:flex; align-items:flex-start; gap:10px; font-weight:400; font-size:14px; color:var(--suave); }
 .formulario .acepto input { width:20px; height:20px; min-height:0; margin:2px 0 0; accent-color:var(--madera); flex:none; }
+.formulario .acepto a { color:var(--madera); }
+.info-datos { margin:-4px 0 0; font-size:12.5px; line-height:1.5; color:var(--suave); }
+.info-datos a { color:var(--madera); }
+.pie-datos.pie-legal { margin-top:18px; padding-top:16px; align-items:center; }
+.pie-datos.pie-legal nav a { padding:4px 0; }
 .trampa { position:absolute !important; left:-9999px; width:1px; height:1px; overflow:hidden; }
 .formulario { position:relative; }
 .respuesta.mal { color:#a8361f; }
