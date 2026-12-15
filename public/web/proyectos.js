@@ -163,6 +163,11 @@ window.PROYECTOS = {
      "id": "f185",
      "w": 3839,
      "h": 5120
+    },
+    {
+     "id": "f056",
+     "w": 1200,
+     "h": 1600
     }
    ]
   },
@@ -808,55 +813,6 @@ window.PROYECTOS = {
    ]
   },
   {
-   "id": "terraza",
-   "cat": "escaleras",
-   "titulo": "Cocina exterior en terraza",
-   "desc": "Muebles para exterior con fregadero, encimera y columna de almacenaje.",
-   "portada": "f189",
-   "fotos": [
-    {
-     "id": "f189",
-     "w": 3840,
-     "h": 5120
-    },
-    {
-     "id": "f188",
-     "w": 3925,
-     "h": 5120
-    },
-    {
-     "id": "f190",
-     "w": 3840,
-     "h": 5120
-    },
-    {
-     "id": "f191",
-     "w": 3840,
-     "h": 5120
-    },
-    {
-     "id": "f192",
-     "w": 3840,
-     "h": 5120
-    },
-    {
-     "id": "f193",
-     "w": 3840,
-     "h": 5120
-    },
-    {
-     "id": "f194",
-     "w": 3840,
-     "h": 5120
-    },
-    {
-     "id": "f195",
-     "w": 3618,
-     "h": 4328
-    }
-   ]
-  },
-  {
    "id": "detalles-rusticos",
    "cat": "escaleras",
    "titulo": "Escalera y detalles en madera",
@@ -964,6 +920,60 @@ window.PROYECTOS = {
    ]
   },
   {
+   "id": "terraza",
+   "cat": "banos",
+   "titulo": "Lavadero exterior en terraza",
+   "desc": "Muebles de lavadero para exterior con fregadero, encimera y columna alta de almacenaje, bajo el porche de la terraza.",
+   "portada": "f189",
+   "fotos": [
+    {
+     "id": "f189",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f188",
+     "w": 3925,
+     "h": 5120
+    },
+    {
+     "id": "f190",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f191",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f192",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f193",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f194",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f195",
+     "w": 3618,
+     "h": 4328
+    },
+    {
+     "id": "f181",
+     "w": 3840,
+     "h": 5120
+    }
+   ]
+  },
+  {
    "id": "galeria-lavadero",
    "cat": "banos",
    "titulo": "Galería con lavadero",
@@ -1021,11 +1031,6 @@ window.PROYECTOS = {
     },
     {
      "id": "f117",
-     "w": 3840,
-     "h": 5120
-    },
-    {
-     "id": "f181",
      "w": 3840,
      "h": 5120
     }
@@ -1129,11 +1134,6 @@ window.PROYECTOS = {
     {
      "id": "f058",
      "w": 1136,
-     "h": 1600
-    },
-    {
-     "id": "f056",
-     "w": 1200,
      "h": 1600
     }
    ]

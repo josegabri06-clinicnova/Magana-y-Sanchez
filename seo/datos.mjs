@@ -126,10 +126,10 @@ export const SERVICIOS = [
     h1: 'Escaleras de madera, porches y exterior en Murcia',
     descripcion: 'Escaleras de madera a medida en Murcia: peldaños volados y macizos. También porches de vigas y pilares de madera y muebles de exterior. Presupuesto sin compromiso.',
     madera: 'nogal claro',
-    entrada: 'Fabricamos escaleras de madera a medida, porches de vigas y pilares de madera, y cocinas y muebles para la terraza. Todo medido en obra, hecho en nuestro taller de Santa Cruz (Murcia) y montado por nosotros.',
+    entrada: 'Fabricamos escaleras de madera a medida, porches de vigas y pilares de madera, y lavaderos y muebles para la terraza. Todo medido en obra, hecho en nuestro taller de Santa Cruz (Murcia) y montado por nosotros.',
     parrafos: [
       'Una escalera de madera tiene que encajar al milímetro con el hueco, el forjado y la pared. Medimos en obra y fabricamos cada peldaño a su medida: peldaños volados anclados a la pared, que dejan la escalera ligera y abierta, o peldaños macizos para un aspecto más sólido.',
-      'En el exterior hacemos porches con vigas y pilares de madera, y cocinas y muebles de terraza pensados para estar al aire libre en el clima de Murcia.',
+      'En el exterior hacemos porches con vigas y pilares de madera, y lavaderos y muebles de terraza pensados para estar al aire libre en el clima de Murcia.',
     ],
     incluye: ['Medición en obra', 'Escaleras con peldaños volados o macizos', 'Revestimiento de escaleras existentes', 'Porches de vigas y pilares de madera', 'Cocinas y muebles de exterior', 'Montaje y acabado'],
     preguntas: [
