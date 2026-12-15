@@ -13,8 +13,8 @@ test('la web pública está en / y el panel pide contraseña en /admin', async (
   const { s, url } = await servidor({ ADMIN_PASSWORD: 'secreta' });
   try {
     const web = await (await fetch(url + '/')).text();
-    assert.match(web, /Panel de administración/);
-    assert.match(web, /href="\/admin"/);
+    assert.match(web, /Carpintería a medida en Murcia/);
+    assert.match(web, /href="\/admin" rel="nofollow"/);
     const admin = await (await fetch(url + '/admin')).text();
     assert.match(admin, /form-acceso/);
     assert.doesNotMatch(admin, /v-panel/);

@@ -1,0 +1,68 @@
+/* Páginas de servicio, preguntas frecuentes y zona de trabajo. Sin JavaScript: cargan al instante.
+   Misma paleta que la portada (crema, nogal #664320, roble #b88150). */
+:root { --fondo:#fdf8f3; --papel:#fff; --texto:#1d130b; --suave:#75624f; --madera:#664320; --madera2:#b88150; --crema:#faeadb; --borde:#f0e2d4; --oscuro:#2a1a0e;
+  --titular:"Avenir Next", Avenir, "Century Gothic", "Segoe UI", system-ui, sans-serif; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--fondo); color:var(--texto); font:17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+h1, h2, h3 { font-family:var(--titular); font-weight:500; line-height:1.12; margin:0; text-wrap:balance; }
+h1 { font-size:clamp(34px, 5vw, 56px); } h2 { font-size:clamp(26px, 3vw, 34px); margin:48px 0 16px; } h3 { font-size:19px; }
+a { color:var(--madera); text-underline-offset:3px; }
+:focus-visible { outline:3px solid #2f6fbd; outline-offset:3px; }
+.saltar { position:absolute; left:-999px; top:8px; z-index:100; background:var(--madera); color:#fff; padding:10px 16px; border-radius:10px; }
+.saltar:focus { left:12px; }
+.ancho { max-width:1000px; margin:0 auto; padding:0 max(5vw, 18px); }
+.boton { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 22px; border:0; border-radius:12px; background:var(--madera); color:#fff;
+  font:600 16px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; text-decoration:none; }
+.boton:hover { filter:brightness(1.1); } .boton.claro { background:var(--crema); color:var(--madera); }
+.ctas { display:flex; flex-wrap:wrap; gap:12px; margin-top:26px; }
+
+.cab { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:24px; height:68px; padding:0 max(3vw, 16px); background:rgb(253 248 243 / .94);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--borde); }
+.marca { display:flex; align-items:center; gap:12px; text-decoration:none; margin-right:auto; }
+.marca b { font:500 13px var(--titular); letter-spacing:.16em; text-transform:uppercase; white-space:nowrap; }
+.menu { display:flex; gap:22px; } .menu a { text-decoration:none; font-weight:600; font-size:15px; }
+.llamar { min-height:42px; padding:0 16px; font-size:14px; white-space:nowrap; }
+@media (max-width:860px) { .menu { display:none; } }
+@media (max-width:520px) { .marca b { display:none; } }
+
+.migas ol { list-style:none; display:flex; flex-wrap:wrap; gap:6px; margin:18px auto 0; padding:0; font-size:14px; color:var(--suave); }
+.migas li + li::before { content:"›"; margin-right:6px; }
+.portada-servicio { position:relative; margin-top:18px; padding:clamp(48px, 8vw, 96px) 0; color:#fff8ef; background:var(--oscuro) center/520px; isolation:isolate; }
+.portada-servicio::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(100deg, rgb(26 15 7 / .9), rgb(26 15 7 / .55)); }
+.madera-roble, .madera-roble-oscuro { background-image:url(/web/roble.jpg); } .madera-nogal, .madera-nogal-claro { background-image:url(/web/nogal.jpg); }
+.madera-cerezo { background-image:url(/web/cerezo.jpg); } .madera-pino { background-image:url(/web/pino.jpg); }
+.etiqueta { margin:0 0 12px; font:500 13px var(--titular); letter-spacing:.2em; text-transform:uppercase; color:#e0a86f; }
+.entrada { font-size:19px; max-width:62ch; margin:20px 0 0; color:#f1e2cf; }
+.portada-servicio .sello { margin:22px 0 0; font-size:15px; } .portada-servicio .sello a { color:#f1e2cf; text-decoration:none; } .sello b { color:#f2c48d; }
+
+.texto { padding-top:24px; padding-bottom:48px; }
+.texto > p { max-width:70ch; }
+.incluye, .maderas { padding-left:20px; } .incluye li, .maderas li { margin:6px 0; }
+.incluye { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:4px 28px; }
+.pasos { counter-reset:p; list-style:none; padding:0; display:grid; gap:14px; }
+.pasos li { counter-increment:p; position:relative; padding:16px 18px 16px 64px; background:var(--papel); border:1px solid var(--borde); border-radius:14px; }
+.pasos li::before { content:counter(p); position:absolute; left:18px; top:14px; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:var(--madera); color:#fff; font-weight:700; font-size:15px; }
+.pasos b { display:block; font-family:var(--titular); font-weight:500; font-size:18px; }
+.faq { border-top:2px solid var(--madera); }
+.faq details { border-bottom:1px solid var(--borde); }
+.faq summary { cursor:pointer; padding:18px 0; list-style:none; display:flex; justify-content:space-between; gap:16px; }
+.faq summary::-webkit-details-marker { display:none; }
+.faq summary::after { content:"+"; font-size:24px; line-height:1; color:var(--madera2); }
+.faq details[open] summary::after { content:"−"; }
+.faq p { margin:0 0 20px; color:var(--suave); }
+.lista-zonas { columns:3 200px; padding-left:20px; }
+.otros { padding-bottom:56px; } .otros h2 { margin-top:0; }
+.otros ul, .otros-lista { list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px; }
+.otros a, .otros-lista a { display:block; padding:16px 18px; background:var(--papel); border:1px solid var(--borde); border-radius:14px; text-decoration:none; font-weight:600; }
+.otros a:hover, .otros-lista a:hover { border-color:var(--madera2); }
+.llamada { background:var(--crema); padding:clamp(48px, 7vw, 88px) 0; }
+.llamada h2 { margin:0 0 12px; } .llamada p { margin:0; color:var(--suave); }
+
+.pie { background:var(--oscuro); color:#e9d8c2; padding:44px 0 28px; font-size:15px; }
+.pie a { color:#e9d8c2; }
+.pie-rejilla { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:32px; }
+.pie nav { display:flex; flex-direction:column; gap:6px; } .pie nav b { color:#fff; margin-bottom:4px; }
+.pie-marca b { font:500 13px var(--titular); letter-spacing:.16em; text-transform:uppercase; color:#fff; }
+.pie address { font-style:normal; color:#cdb79c; }
+.pie-legal { margin-top:28px; font-size:13px; color:#9c8670; }
+@media (max-width:760px) { .pie-rejilla { grid-template-columns:1fr; } }

@@ -1,0 +1,29 @@
+# Magaña y Sánchez · magañaysanchez.com
+# Buscadores y asistentes de IA pueden leer toda la web pública. El panel de administración es privado.
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /acceso.html
+
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: DuckAssistBot
+User-agent: meta-externalagent
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://www.xn--magaaysanchez-lkb.com/sitemap.xml

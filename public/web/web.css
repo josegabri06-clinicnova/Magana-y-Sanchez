@@ -184,3 +184,23 @@ html.nogl .final-texto { opacity:1; top:40%; }
 .pie nav { display:flex; flex-wrap:wrap; gap:8px 22px; }
 .pie nav a { text-decoration:none; padding:8px 0; color:#e9d8c2; }
 .pie nav a:hover { color:#fff; text-decoration:underline; }
+
+/* SEO: enlaces de servicio, sello de reseñas, preguntas y datos del pie */
+.carta-enlace { display:inline-block; margin-top:18px; color:var(--madera); font-weight:600; text-underline-offset:4px; }
+.sello { margin:22px 0 0; font-size:15px; } .sello a { color:var(--suave); text-decoration:none; } .sello b { color:var(--madera); }
+.sello a:hover { text-decoration:underline; }
+.trabajos .cabecera a, .nota a { color:#f6ead9; }
+.preguntas { background:var(--papel); }
+.preguntas h2 { margin-bottom:28px; }
+.faq { border-top:2px solid var(--madera); margin-bottom:28px; }
+.faq details { border-bottom:1px solid var(--borde); }
+.faq summary { cursor:pointer; padding:20px 0; list-style:none; display:flex; justify-content:space-between; gap:16px; }
+.faq summary::-webkit-details-marker { display:none; }
+.faq summary::after { content:"+"; font-size:26px; line-height:1; color:var(--madera2); }
+.faq details[open] summary::after { content:"−"; }
+.faq summary h3 { font-size:19px; }
+.faq p { margin:0 0 22px; color:var(--suave); max-width:75ch; }
+.contacto-datos a { color:inherit; text-underline-offset:4px; }
+.pie-datos { margin-top:28px; padding-top:22px; border-top:1px solid rgb(255 255 255 / .12); display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; font-size:14px; color:#bba489; }
+.pie-datos address { font-style:normal; } .pie-datos a { color:#e9d8c2; }
+@media (max-width:520px) { .tel-largo { display:none; } }
