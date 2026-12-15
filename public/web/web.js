@@ -95,7 +95,7 @@
       <span class="pie-obra"><small>${esc(nombreCat[p.cat])}</small><b>${esc(p.titulo)}</b><span>${nFotos(p)}</span></span>
     </button>`).join('');
 
-  const ANCHAS = new Set(['escalera-volada', 'cocina-crema-nogal', 'vestidor-isla', 'salon-belleza', 'porche', 'lavadero-plancha', 'gimnasio']);
+  const ANCHAS = new Set(['estudio-roble', 'escalera-volada', 'cocina-crema-nogal', 'vestidor-isla', 'salon-belleza', 'porche', 'lavadero-plancha', 'gimnasio']);
   const rejilla = $('#rejilla-proy'), filtrosProy = $('#filtros-proy');
   const totalFotos = PROY.proyectos.reduce((s, p) => s + p.fotos.length, 0);
   $('#proy-resumen').textContent = `${PROY.proyectos.length} proyectos y ${totalFotos} fotos de trabajos terminados. Toca uno para verlo entero.`;

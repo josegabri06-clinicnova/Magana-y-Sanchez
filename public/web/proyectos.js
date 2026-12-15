@@ -34,6 +34,7 @@ window.PROYECTOS = {
  "destacados": [
   "escalera-volada",
   "vestidor-isla",
+  "estudio-roble",
   "cocina-crema-nogal",
   "armario-tiradores-nogal",
   "salon-belleza",
@@ -880,6 +881,40 @@ window.PROYECTOS = {
    ]
   },
   {
+   "id": "lavadero-roble",
+   "cat": "banos",
+   "titulo": "Lavadero con armarios de roble",
+   "desc": "Armarios altos de roble de suelo a techo, lavadora y secadora bajo una encimera de madera con fregadero y muebles en gris.",
+   "portada": "f221",
+   "fotos": [
+    {
+     "id": "f221",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f223",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f220",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f222",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f224",
+     "w": 3840,
+     "h": 5120
+    }
+   ]
+  },
+  {
    "id": "lavadero-plancha",
    "cat": "banos",
    "titulo": "Lavadero con tabla de planchar",
@@ -1235,6 +1270,108 @@ window.PROYECTOS = {
    "fotos": [
     {
      "id": "f111",
+     "w": 3840,
+     "h": 5120
+    }
+   ]
+  },
+  {
+   "id": "estudio-roble",
+   "cat": "medida",
+   "titulo": "Estudio con estanterías de roble",
+   "desc": "Pared de estanterías de roble sobre una bancada de muebles bajos con cajones y tiradores negros, que sigue en un escritorio corrido bajo la ventana.",
+   "portada": "f207",
+   "fotos": [
+    {
+     "id": "f207",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f206",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f208",
+     "w": 3650,
+     "h": 4866
+    },
+    {
+     "id": "f209",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f205",
+     "w": 3556,
+     "h": 5120
+    },
+    {
+     "id": "f210",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f211",
+     "w": 3840,
+     "h": 5120
+    }
+   ]
+  },
+  {
+   "id": "cabecero-cemento",
+   "cat": "medida",
+   "titulo": "Cabecero exento con mesitas voladas",
+   "desc": "Pared exenta en efecto cemento que hace de cabecero y separa el dormitorio, con mesitas voladas y apliques de luz.",
+   "portada": "f215",
+   "fotos": [
+    {
+     "id": "f215",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f219",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f218",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f216",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f217",
+     "w": 3840,
+     "h": 5120
+    }
+   ]
+  },
+  {
+   "id": "dormitorio-panelado",
+   "cat": "medida",
+   "titulo": "Dormitorio con panelado blanco",
+   "desc": "Pared del cabecero forrada con paneles lacados en blanco y hornacina a juego para un banco.",
+   "portada": "f212",
+   "fotos": [
+    {
+     "id": "f212",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f213",
+     "w": 3840,
+     "h": 5120
+    },
+    {
+     "id": "f214",
      "w": 3840,
      "h": 5120
     }

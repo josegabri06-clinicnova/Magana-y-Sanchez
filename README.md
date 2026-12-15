@@ -36,7 +36,7 @@ Además, la frase del manifiesto se ilumina palabra a palabra, las cartas de ser
 palabras se desliza con el scroll y, al final, el logo sale de la cabecera, vuelve al centro y regresa.
 
 Las fotos de los trabajos están en `public/web/fotos/` (`g/` grande, hasta 1.600 px; `p/` miniatura), sin metadatos,
-y los proyectos que las agrupan en `public/web/proyectos.js`: 32 proyectos y 201 fotos en 7 categorías. Aparecen en
+y los proyectos que las agrupan en `public/web/proyectos.js`: 36 proyectos y 221 fotos en 7 categorías. Aparecen en
 las cartas de servicios, en el carril de «Trabajos destacados» y en «Todos los proyectos», con filtros y un visor a
 pantalla completa (flechas, teclado, deslizar y miniaturas).
 
