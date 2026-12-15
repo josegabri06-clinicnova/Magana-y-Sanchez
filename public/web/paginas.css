@@ -20,7 +20,7 @@ a { color:var(--madera); text-underline-offset:3px; }
   backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--borde); }
 .marca { display:flex; align-items:center; gap:12px; text-decoration:none; margin-right:auto; }
 .marca b { font:500 13px var(--titular); letter-spacing:.16em; text-transform:uppercase; white-space:nowrap; }
-.menu { display:flex; gap:22px; } .menu a { text-decoration:none; font-weight:600; font-size:15px; }
+.menu { display:flex; gap:22px; flex-wrap:nowrap; } .menu a { text-decoration:none; font-weight:600; font-size:15px; }
 .llamar { min-height:42px; padding:0 16px; font-size:14px; white-space:nowrap; }
 @media (max-width:860px) { .menu { display:none; } }
 @media (max-width:520px) { .marca b { display:none; } }
