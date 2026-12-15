@@ -134,3 +134,15 @@ de la estancia. Es orientativa y puede no coincidir exactamente con el despiece.
 
 En `presentacion/`: la propuesta en PDF, las capturas del prototipo y el código de las diapositivas.
 El PDF se genera a partir de ese código y puede variar algo respecto a la versión publicada.
+
+## SEO y GEO (buscadores y asistentes de IA)
+
+- Nombre, dirección, teléfono, horario y textos de servicios están en `seo/datos.mjs` y deben coincidir con la ficha
+  de Google Business Profile. Tras cambiarlos: `node seo/generar.mjs`, que rehace las páginas de servicio
+  (`/cocinas-a-medida-murcia`, `/armarios-empotrados-murcia`…), `/preguntas-frecuentes`, `/zona-de-trabajo`,
+  `sitemap.xml`, `robots.txt`, `llms.txt`, el manifiesto y el bloque JSON-LD de la portada.
+- Las páginas generadas no se editan a mano. La portada (`public/index.html`) sí, salvo el bloque `seo:jsonld`.
+- `robots.txt` deja entrar a Google, Bing y los rastreadores de IA (ChatGPT, Claude, Perplexity, Gemini…) y cierra
+  `/admin` y `/api`, que además llevan `X-Robots-Tag: noindex`.
+- `public/e81ea7c575f9c85f1c46263263b2c016.txt` es la clave de IndexNow (Bing y Yandex) para avisar de cambios.
+- El formulario de contacto abre WhatsApp con el mensaje escrito.

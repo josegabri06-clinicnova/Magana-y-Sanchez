@@ -16,7 +16,12 @@ try { process.loadEnvFile(fileURLToPath(new URL('.env', import.meta.url))); } ca
 const PUERTO = Number(process.env.PORT) || 4321;
 // La web pública está en "/"; la webapp solo se sirve en "/admin" con sesión iniciada.
 const ESTATICOS = {
-  '/': ['web/index.html', 'text/html'], '/web/web.css': ['web/web.css', 'text/css'], '/web/web.js': ['web/web.js', 'text/javascript'],
+  '/': ['index.html', 'text/html'], '/web/paginas.css': ['web/paginas.css', 'text/css'],
+  '/cocinas-a-medida-murcia': ['cocinas-a-medida-murcia.html', 'text/html'], '/armarios-empotrados-murcia': ['armarios-empotrados-murcia.html', 'text/html'], '/puertas-de-madera-murcia': ['puertas-de-madera-murcia.html', 'text/html'], '/muebles-a-medida-murcia': ['muebles-a-medida-murcia.html', 'text/html'], '/restauracion-de-muebles-murcia': ['restauracion-de-muebles-murcia.html', 'text/html'], '/carpinteria-para-negocios-murcia': ['carpinteria-para-negocios-murcia.html', 'text/html'], '/preguntas-frecuentes': ['preguntas-frecuentes.html', 'text/html'], '/zona-de-trabajo': ['zona-de-trabajo.html', 'text/html'],
+  '/robots.txt': ['robots.txt', 'text/plain'], '/sitemap.xml': ['sitemap.xml', 'application/xml'], '/llms.txt': ['llms.txt', 'text/plain; charset=utf-8'],
+  '/site.webmanifest': ['site.webmanifest', 'application/manifest+json'], '/og.jpg': ['og.jpg', 'image/jpeg'], '/favicon.ico': ['favicon.ico', 'image/x-icon'],
+  '/icon-192.png': ['icon-192.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'], '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
+  '/e81ea7c575f9c85f1c46263263b2c016.txt': ['e81ea7c575f9c85f1c46263263b2c016.txt', 'text/plain'], '/web/web.css': ['web/web.css', 'text/css'], '/web/web.js': ['web/web.js', 'text/javascript'],
   '/web/vendor/three.min.js': ['web/vendor/three.min.js', 'text/javascript'], '/web/vendor/GLTFLoader.js': ['web/vendor/GLTFLoader.js', 'text/javascript'],
   '/web/monograma.glb': ['web/monograma.glb', 'model/gltf-binary'], '/web/armario.glb': ['web/armario.glb', 'model/gltf-binary'],
   '/web/roble.jpg': ['web/roble.jpg', 'image/jpeg'], '/web/nogal.jpg': ['web/nogal.jpg', 'image/jpeg'],

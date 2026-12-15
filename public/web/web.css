@@ -39,12 +39,12 @@ html.nogl .logo-plano { display:block; }
 .hueco-logo img { width:100%; height:100%; object-fit:contain; }
 .marca b { font:500 13px var(--titular); letter-spacing:.16em; text-transform:uppercase; color:var(--madera); white-space:nowrap; opacity:0; transform:translateX(-8px); transition:opacity .4s, transform .4s; }
 .cab.pegada .marca b, html.nogl .marca b { opacity:1; transform:none; }
-.menu { display:flex; gap:4px 22px; flex-wrap:wrap; opacity:0; transition:opacity .4s; }
+.menu { display:flex; gap:4px 22px; flex-wrap:nowrap; opacity:0; transition:opacity .4s; }
 .cab.pegada .menu, html.nogl .menu { opacity:1; }
 .menu a { text-decoration:none; color:var(--madera); font-weight:600; font-size:15px; padding:10px 0; }
 .menu a:hover { text-decoration:underline; text-underline-offset:5px; }
-.admin { min-height:42px; padding:0 16px; font-size:14px; white-space:nowrap; }
-@media (max-width:900px) { .menu { display:none; } }
+.admin { min-height:42px; padding:0 16px; font-size:14px; white-space:nowrap; gap:.35em; }
+@media (max-width:1100px) { .menu { display:none; } }
 @media (max-width:520px) { .marca b { display:none; } .admin { padding:0 12px; } }
 
 /* Portada: el monograma se monta mientras esta sección está fija */
@@ -184,3 +184,23 @@ html.nogl .final-texto { opacity:1; top:40%; }
 .pie nav { display:flex; flex-wrap:wrap; gap:8px 22px; }
 .pie nav a { text-decoration:none; padding:8px 0; color:#e9d8c2; }
 .pie nav a:hover { color:#fff; text-decoration:underline; }
+
+/* SEO: enlaces de servicio, sello de reseñas, preguntas y datos del pie */
+.carta-enlace { display:inline-block; margin-top:18px; color:var(--madera); font-weight:600; text-underline-offset:4px; }
+.sello { margin:22px 0 0; font-size:15px; } .sello a { color:var(--suave); text-decoration:none; } .sello b { color:var(--madera); }
+.sello a:hover { text-decoration:underline; }
+.trabajos .cabecera a, .nota a { color:#f6ead9; }
+.preguntas { background:var(--papel); }
+.preguntas h2 { margin-bottom:28px; }
+.faq { border-top:2px solid var(--madera); margin-bottom:28px; }
+.faq details { border-bottom:1px solid var(--borde); }
+.faq summary { cursor:pointer; padding:20px 0; list-style:none; display:flex; justify-content:space-between; gap:16px; }
+.faq summary::-webkit-details-marker { display:none; }
+.faq summary::after { content:"+"; font-size:26px; line-height:1; color:var(--madera2); }
+.faq details[open] summary::after { content:"−"; }
+.faq summary h3 { font-size:19px; }
+.faq p { margin:0 0 22px; color:var(--suave); max-width:75ch; }
+.contacto-datos a { color:inherit; text-underline-offset:4px; }
+.pie-datos { margin-top:28px; padding-top:22px; border-top:1px solid rgb(255 255 255 / .12); display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; font-size:14px; color:#bba489; }
+.pie-datos address { font-style:normal; } .pie-datos a { color:#e9d8c2; }
+@media (max-width:520px) { .tel-largo { display:none; } }

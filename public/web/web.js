@@ -23,9 +23,13 @@
   }), { threshold: 0.15 });
   $$('.rv').forEach((el) => vista.observe(el));
 
+  // El formulario abre WhatsApp con la solicitud ya escrita (no hace falta servidor).
   $('#formulario').addEventListener('submit', (e) => {
     e.preventDefault();
-    $('#respuesta').textContent = 'Gracias. Esta versión de la web todavía no envía el formulario: llámanos o escríbenos mientras tanto.';
+    const f = e.target;
+    const texto = `Hola, soy ${f.nombre.value.trim()} (tel. ${f.telefono.value.trim()}). Quería pedir presupuesto: ${f.mensaje.value.trim() || 'trabajo de carpintería a medida'}`;
+    window.open(`https://wa.me/34605787912?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+    $('#respuesta').textContent = 'Abrimos WhatsApp con tu mensaje. Si no se abre, llámanos al 605 78 79 12.';
   });
 
   // La frase del manifiesto se parte en palabras (las <em> se conservan como una sola pieza)
