@@ -35,6 +35,11 @@ La web (`public/web/`) usa la misma paleta y el mismo monograma que el panel. La
 Además, la frase del manifiesto se ilumina palabra a palabra, las cartas de servicios se apilan, una cinta de
 palabras se desliza con el scroll y, al final, el logo sale de la cabecera, vuelve al centro y regresa.
 
+Las fotos de los trabajos están en `public/web/fotos/` (`g/` grande, hasta 1.600 px; `p/` miniatura), sin metadatos,
+y los proyectos que las agrupan en `public/web/proyectos.js`: 32 proyectos y 201 fotos en 7 categorías. Aparecen en
+las cartas de servicios, en el carril de «Trabajos destacados» y en «Todos los proyectos», con filtros y un visor a
+pantalla completa (flechas, teclado, deslizar y miniaturas).
+
 Los originales están en `blender/` (`web-3d.blend` y los scripts que generan cada modelo). Para cambiarlos,
 edita en Blender y exporta como glTF binario (.glb) sobre los archivos de `public/web/`, conservando los
 nombres de los objetos (`M_izq`, `S_arriba`, `Lateral_izq`, `Puerta_der`…), que la web usa para animarlos.
@@ -42,6 +47,20 @@ Three.js r128 va incluido en `public/web/vendor/` (licencia MIT) para no depende
 Si el navegador no tiene WebGL, la web muestra el logo plano y todo lo demás funciona igual.
 El formulario de contacto de la web todavía no envía nada, y teléfono, correo y dirección están por rellenar.
 
+
+## Solicitudes de presupuesto por correo
+
+El formulario de la web (`/api/contacto`) guarda cada solicitud en la pestaña **Solicitudes** del panel y además la manda a **maganaysanchez@gmail.com** con [Resend](https://resend.com):
+
+1. Crea una cuenta gratuita en resend.com con el correo maganaysanchez@gmail.com.
+2. En *API Keys* crea una clave con permiso de envío.
+3. En Vercel → proyecto → *Settings → Environment Variables* añade `RESEND_API_KEY` (Production) y vuelve a desplegar.
+
+Mientras no haya clave, las solicitudes siguen llegando al panel. Con la cuenta de pruebas de Resend solo se puede enviar al correo con el que te registraste; para mandar desde `presupuestos@magañaysanchez.com` verifica el dominio en Resend y pon `CORREO_REMITENTE`. Para cambiar el destino usa `CORREO_DESTINO`. El correo lleva botones para llamar, abrir WhatsApp y responder al cliente.
+
+## Tarjetas de visita
+
+`/tarjeta/enrique` y `/tarjeta/manuel` son tarjetas 3D (frente con el monograma de Blender, dorso en nogal con un QR). Al escanear el QR con la cámara del iPhone aparece «Crear contacto». Se instalan como app desde Safari: *Compartir → Añadir a pantalla de inicio*, y funcionan sin conexión. Botones: llamar, WhatsApp, correo, guardar contacto (`.vcf` con foto), compartir y ver QR. Los QR se generan con `segno` a partir de la vCard; si cambia un teléfono hay que regenerar `qr-*.png` y `*.vcf`.
 
 ## Publicar en Vercel
 

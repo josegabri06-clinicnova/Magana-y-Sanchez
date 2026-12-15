@@ -17,7 +17,7 @@ export const negocioLD = {
   '@id': ID,
   name: N.nombre,
   alternateName: [N.marca, 'Magaña y Sánchez Carpinteros', 'M&S Madera a medida'],
-  description: 'Carpintería de madera a medida en Murcia: cocinas, armarios empotrados y vestidores, puertas, muebles a medida, restauración y mobiliario para negocios. Diseño, fabricación en taller propio y montaje en toda la Región de Murcia.',
+  description: 'Carpintería de madera a medida en Murcia: cocinas, armarios empotrados y vestidores, puertas, escaleras y porches, muebles de baño y lavadero, y mobiliario para negocios. Diseño, fabricación en taller propio y montaje en toda la Región de Murcia.',
   url: `${N.url}/`,
   logo: `${N.url}/icon-512.png`,
   image: [`${N.url}/og.jpg`],
@@ -30,8 +30,9 @@ export const negocioLD = {
   foundingDate: N.desde,
   areaServed: [{ '@type': 'AdministrativeArea', name: 'Región de Murcia' }, ...MUNICIPIOS.slice(0, 12).map((m) => ({ '@type': 'City', name: m }))],
   sameAs: [N.instagram, N.mapa],
-  knowsAbout: ['Carpintería de madera', 'Cocinas a medida', 'Armarios empotrados', 'Vestidores', 'Puertas de madera', 'Muebles a medida', 'Restauración de muebles', 'Ebanistería'],
+  knowsAbout: ['Carpintería de madera', 'Cocinas a medida', 'Armarios empotrados', 'Vestidores', 'Puertas de madera', 'Muebles a medida', 'Escaleras de madera', 'Porches de madera', 'Lavaderos a medida', 'Ebanistería'],
   currenciesAccepted: 'EUR',
+  founder: N.socios.map(([name, telephone]) => ({ '@type': 'Person', name, telephone, jobTitle: 'Carpintero' })),
   contactPoint: { '@type': 'ContactPoint', telephone: N.telefono, contactType: 'customer service', areaServed: 'ES', availableLanguage: 'es' },
   hasOfferCatalog: {
     '@type': 'OfferCatalog', name: 'Servicios de carpintería a medida',
@@ -227,12 +228,12 @@ Sitemap: ${N.url}/sitemap.xml
 // ---------- llms.txt: resumen para modelos de lenguaje (GEO) ----------
 await writeFile(new URL('llms.txt', PUB), `# ${N.nombre}
 
-> Carpintería de madera a medida con taller propio en ${N.pedania} (Murcia, España). Diseña, fabrica y monta cocinas, armarios empotrados y vestidores, puertas, muebles a medida, restauración de muebles y mobiliario para negocios en toda la Región de Murcia. En activo desde ${N.desde}. Valoración ${N.valoracion}/5 en Google (${N.numResenas} reseñas, ${N.fechaResenas}).
+> Carpintería de madera a medida con taller propio en ${N.pedania} (Murcia, España). Diseña, fabrica y monta cocinas, armarios empotrados y vestidores, puertas, escaleras y porches, muebles de baño, lavadero y salón, y mobiliario para negocios en toda la Región de Murcia. En activo desde ${N.desde}. Valoración ${N.valoracion}/5 en Google (${N.numResenas} reseñas, ${N.fechaResenas}).
 
 ## Datos de contacto
 - Nombre: ${N.nombre} (marca: ${N.marca})
 - Dirección: ${N.direccionVisible} (${N.pedania}, Murcia)
-- Teléfono y WhatsApp: ${N.telefonoVisible} (${N.telefono})
+- Teléfono y WhatsApp: ${N.telefonoVisible} (Enrique Sánchez González); 663 081 922 (Manuel Muñoz Magaña)
 - Correo: ${N.correo}
 - Horario: ${N.horarioVisible}
 - Zona de servicio: toda la Región de Murcia

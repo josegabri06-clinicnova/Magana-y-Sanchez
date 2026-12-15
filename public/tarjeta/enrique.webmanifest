@@ -1,0 +1,28 @@
+{
+ "name": "Tarjeta de Enrique · Magaña y Sánchez",
+ "short_name": "Enrique · MyS",
+ "start_url": "/tarjeta/enrique",
+ "scope": "/tarjeta/",
+ "display": "standalone",
+ "background_color": "#1d130b",
+ "theme_color": "#1d130b",
+ "lang": "es",
+ "icons": [
+  {
+   "src": "/tarjeta/icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/tarjeta/icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/tarjeta/icono-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

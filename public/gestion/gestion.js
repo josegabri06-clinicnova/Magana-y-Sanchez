@@ -12,8 +12,8 @@ const nombreMes = (m, corto = false) => mayus(new Date(`${m}-15T12:00:00`).toLoc
 const moverMes = (m, n) => { const [a, b] = m.split('-').map(Number); const d = new Date(a, b - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 const sinTildes = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-let datos = { clientes: [], movimientos: [], categorias: { ingreso: [], gasto: [] } };
-let mes = mesDe(hoyISO()), filtro = 'todos', vista = 'apuntar';
+let datos = { clientes: [], movimientos: [], solicitudes: [], categorias: { ingreso: [], gasto: [] } };
+let mes = mesDe(hoyISO()), filtro = 'todos', vista = 'apuntar', filtroSol = 'pendientes';
 const cliente = (id) => datos.clientes.find((c) => c.id === id);
 const porNombre = (n) => datos.clientes.find((c) => sinTildes(c.nombre) === sinTildes(n.trim()));
 
@@ -205,6 +205,31 @@ function abrirCliente(id) {
   $('#d-cli').showModal();
 }
 
+// ---------- Solicitudes de presupuesto ----------
+const ESTADO_CORREO = { enviado: 'Aviso enviado al correo', 'sin-configurar': 'Correo aún sin configurar: solo está aquí', error: 'No se pudo enviar el aviso por correo' };
+function pintarSolicitudes() {
+  const todas = datos.solicitudes || [];
+  const pend = todas.filter((s) => !s.atendida).length;
+  const lista = filtroSol === 'todas' ? todas : todas.filter((s) => !s.atendida);
+  $('#nota-sol').textContent = todas.length ? `${pend} pendiente${pend === 1 ? '' : 's'} de ${todas.length}. Llegan desde el formulario de la web.` : '';
+  $('#sol-lista').innerHTML = lista.length ? lista.map((s) => {
+    const tel = String(s.telefono).replace(/[^\d+]/g, ''), wa = tel.replace(/^\+/, '').replace(/^(\d{9})$/, '34$1');
+    const cuando = new Date(s.fecha).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return `<li class="sol${s.atendida ? ' atendida' : ''}">
+      <div class="sol-cab"><b>${esc(s.nombre)}</b><span class="sol-tipo">${esc(s.tipo)}</span><span>${esc(cuando)}</span></div>
+      ${s.mensaje ? `<p>${esc(s.mensaje)}</p>` : ''}
+      <div class="sol-acciones"><a class="principal" href="tel:${esc(tel)}">Llamar ${esc(s.telefono)}</a><a href="https://wa.me/${esc(wa)}">WhatsApp</a>
+        ${s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : ''}
+        <button type="button" data-sol-atender="${s.id}" data-valor="${!s.atendida}">${s.atendida ? 'Marcar pendiente' : 'Marcar atendida'}</button>
+        <button type="button" data-sol-cliente="${s.id}">Crear cliente</button></div>
+      <span class="sol-correo">${esc(ESTADO_CORREO[s.correo] || '')}</span></li>`;
+  }).join('') : `<li class="vacio">${todas.length ? 'No hay solicitudes pendientes.' : 'Todavía no ha llegado ninguna solicitud desde la web.'}</li>`;
+}
+function pintarGlobo() {
+  const n = (datos.solicitudes || []).filter((s) => !s.atendida).length;
+  const g = $('#globo'); g.hidden = !n; g.textContent = n > 9 ? '9+' : String(n);
+}
+
 // ---------- Resumen ----------
 const totalesMes = (m) => { const ms = datos.movimientos.filter((x) => mesDe(x.fecha) === m); const ing = sumar(ms, 'ingreso'), gas = sumar(ms, 'gasto'); return { ms, ing, gas, res: ing - gas }; };
 const cambio = (a, b) => (b ? `${a >= b ? '↑' : '↓'} ${Math.abs(Math.round(((a - b) / Math.abs(b)) * 100))} % que en ${nombreMes(moverMes(mes, -1), true).replace('.', '')}` : 'Sin datos del mes anterior');
@@ -311,7 +336,8 @@ function irA(v) {
 }
 function refrescar() {
   $('#l-clientes').innerHTML = [...datos.clientes].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map((c) => `<option value="${esc(c.nombre)}">`).join('');
-  pintarUltimos();
+  pintarUltimos(); pintarGlobo();
+  if (vista === 'solicitudes') pintarSolicitudes();
   if (vista === 'movimientos') pintarMovimientos();
   if (vista === 'clientes') pintarClientes();
   if (vista === 'resumen') pintarResumen();
@@ -324,6 +350,21 @@ $$('.filtros button').forEach((b) => b.addEventListener('click', () => {
   filtro = b.dataset.filtro; $$('.filtros button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); pintarMovimientos();
 }));
 $('#buscar-mov').addEventListener('input', pintarMovimientos);
+$$('[data-sol]').forEach((b) => b.addEventListener('click', () => {
+  filtroSol = b.dataset.sol; $$('[data-sol]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); pintarSolicitudes();
+}));
+$('#sol-lista').addEventListener('click', async (e) => {
+  const at = e.target.closest('[data-sol-atender]');
+  if (at) { try { datos = await api('/api/registro/solicitud', { id: at.dataset.solAtender, atendida: at.dataset.valor === 'true' }); refrescar(); } catch (err) { aviso(err.message); } return; }
+  const cl = e.target.closest('[data-sol-cliente]');
+  if (cl) {
+    const s = datos.solicitudes.find((x) => x.id === cl.dataset.solCliente);
+    if (!s) return;
+    if (porNombre(s.nombre)) { abrirCliente(porNombre(s.nombre).id); return; }
+    try { datos = await api('/api/registro/cliente', { nombre: s.nombre, telefono: s.telefono, nota: [s.tipo, s.email, s.mensaje].filter(Boolean).join(' · ').slice(0, 300) }); refrescar(); aviso(`Cliente «${s.nombre}» creado`); }
+    catch (err) { aviso(err.message); }
+  }
+});
 $('#buscar-cli').addEventListener('input', pintarClientes);
 $('#nuevo-cliente').addEventListener('click', () => abrirCliente(null));
 document.addEventListener('click', (e) => {
@@ -354,5 +395,5 @@ $('#salir').addEventListener('click', async () => {
   try { datos = await api('/api/registro'); }
   catch (err) { aviso(`No se han podido cargar los datos: ${err.message}`); }
   pintarFormulario($('#f-apunte'));
-  irA(['apuntar', 'movimientos', 'clientes', 'resumen'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'apuntar');
+  irA(['apuntar', 'movimientos', 'clientes', 'solicitudes', 'resumen'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'apuntar');
 })();

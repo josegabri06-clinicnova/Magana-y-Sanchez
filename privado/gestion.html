@@ -17,12 +17,15 @@
     <button type="button" data-vista="apuntar" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Apuntar</button>
     <button type="button" data-vista="movimientos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Movimientos</button>
     <button type="button" data-vista="clientes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Clientes</button>
+    <button type="button" data-vista="solicitudes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>Solicitudes<i class="globo" id="globo" hidden></i></button>
     <button type="button" data-vista="resumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>Resumen</button>
   </nav>
   <details class="menu">
     <summary aria-label="Más opciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></summary>
     <div class="menu-lista">
       <a href="/api/registro/excel" download>Descargar Excel (CSV)</a>
+      <a href="/tarjeta/enrique">Tarjeta de Enrique</a>
+      <a href="/tarjeta/manuel">Tarjeta de Manuel</a>
       <a href="/admin/herramientas">Herramientas avanzadas</a>
       <a href="/">Ver la web</a>
       <button type="button" id="salir">Cerrar sesión</button>
@@ -62,6 +65,18 @@
       <button type="button" class="boton" id="nuevo-cliente">Nuevo cliente</button>
     </div>
     <ul id="cli-lista" class="lista clientes"></ul>
+  </section>
+
+  <section id="v-solicitudes" class="vista" hidden>
+    <div class="cabeza">
+      <h1>Solicitudes de presupuesto</h1>
+      <div class="filtros" role="group" aria-label="Filtrar solicitudes">
+        <button type="button" data-sol="pendientes" aria-pressed="true">Pendientes</button>
+        <button type="button" data-sol="todas" aria-pressed="false">Todas</button>
+      </div>
+    </div>
+    <p class="nota-sol" id="nota-sol"></p>
+    <ul id="sol-lista" class="lista solicitudes"></ul>
   </section>
 
   <section id="v-resumen" class="vista" hidden>

@@ -93,6 +93,37 @@
           "value": "text/plain; charset=utf-8"
         }
       ]
+    },
+    {
+      "source": "/tarjeta/(.*)\\.vcf",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/vcard; charset=utf-8"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "inline"
+        }
+      ]
+    },
+    {
+      "source": "/tarjeta/(.*)\\.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/tarjeta/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     }
   ],
   "regions": [
@@ -109,6 +140,11 @@
     {
       "source": "/web",
       "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/restauracion-de-muebles-murcia",
+      "destination": "/muebles-a-medida-murcia",
       "permanent": true
     }
   ]

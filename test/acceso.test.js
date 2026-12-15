@@ -14,7 +14,8 @@ test('la web pública está en / y el panel pide contraseña en /admin', async (
   try {
     const web = await (await fetch(url + '/')).text();
     assert.match(web, /Carpintería a medida en Murcia/);
-    assert.match(web, /href="\/admin" rel="nofollow"/);
+    assert.match(web, /Panel de administración/);
+    assert.match(web, /href="\/admin"/);
     const admin = await (await fetch(url + '/admin')).text();
     assert.match(admin, /form-acceso/);
     assert.doesNotMatch(admin, /v-panel/);
@@ -52,7 +53,7 @@ test('sin ADMIN_PASSWORD nadie puede entrar y se limitan los intentos', async ()
 test('los modelos 3D y las librerías de la web se sirven desde el propio servidor', async () => {
   const { s, url } = await servidor({});
   try {
-    for (const [ruta, tipo] of [['/web/monograma.glb', 'model/gltf-binary'], ['/web/armario.glb', 'model/gltf-binary'], ['/web/listones.glb', 'model/gltf-binary'], ['/web/muestras.glb', 'model/gltf-binary'], ['/web/cerezo.jpg', 'image/jpeg'], ['/web/vendor/three.min.js', 'text/javascript'], ['/web/web.js', 'text/javascript']]) {
+    for (const [ruta, tipo] of [['/web/monograma.glb', 'model/gltf-binary'], ['/web/armario.glb', 'model/gltf-binary'], ['/web/listones.glb', 'model/gltf-binary'], ['/web/muestras.glb', 'model/gltf-binary'], ['/web/cerezo.jpg', 'image/jpeg'], ['/web/proyectos.js', 'text/javascript'], ['/web/fotos/g/f071.jpg', 'image/jpeg'], ['/web/fotos/p/f141.jpg', 'image/jpeg'], ['/web/vendor/three.min.js', 'text/javascript'], ['/web/web.js', 'text/javascript']]) {
       const r = await fetch(url + ruta);
       assert.equal(r.status, 200, ruta);
       assert.ok(r.headers.get('content-type').startsWith(tipo), ruta);
@@ -78,5 +79,13 @@ test('en Vercel acepta su dominio, lee la ruta de ?__ruta= y marca la cookie com
     // una cookie manipulada no sirve
     const falsa = cookie.replace(/\.(.)/, (m, c) => '.' + (c === 'a' ? 'b' : 'a'));
     assert.equal((await fetch(url + '/api/index?__ruta=/api/estado', { headers: { cookie: falsa, ...host } })).status, 401);
+  } finally { s.close(); }
+});
+
+test('las fotos solo se sirven con nombres válidos', async () => {
+  const { s, url } = await servidor({});
+  try {
+    assert.equal((await fetch(url + '/web/fotos/g/f999.jpg')).status, 404);
+    assert.equal((await fetch(url + '/web/fotos/g/..%2F..%2Fserver.js')).status, 404);
   } finally { s.close(); }
 });

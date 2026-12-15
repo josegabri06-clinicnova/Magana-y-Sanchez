@@ -23,13 +23,22 @@
   }), { threshold: 0.15 });
   $$('.rv').forEach((el) => vista.observe(el));
 
-  // El formulario abre WhatsApp con la solicitud ya escrita (no hace falta servidor).
-  $('#formulario').addEventListener('submit', (e) => {
+  $('#formulario').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const f = e.target;
-    const texto = `Hola, soy ${f.nombre.value.trim()} (tel. ${f.telefono.value.trim()}). Quería pedir presupuesto: ${f.mensaje.value.trim() || 'trabajo de carpintería a medida'}`;
-    window.open(`https://wa.me/34605787912?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
-    $('#respuesta').textContent = 'Abrimos WhatsApp con tu mensaje. Si no se abre, llámanos al 605 78 79 12.';
+    const f = e.currentTarget, r = $('#respuesta'), b = f.querySelector('button[type="submit"]');
+    r.classList.remove('mal');
+    if (!f.nombre.value.trim() || !f.telefono.value.trim()) { r.classList.add('mal'); r.textContent = 'Déjanos tu nombre y un teléfono para llamarte.'; return; }
+    if (!f.acepto.checked) { r.classList.add('mal'); r.textContent = 'Marca la casilla para que podamos contactarte.'; return; }
+    b.disabled = true; r.textContent = 'Enviando…';
+    try {
+      const resp = await fetch('/api/contacto', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+        nombre: f.nombre.value, telefono: f.telefono.value, email: f.email.value, tipo: f.tipo.value, mensaje: f.mensaje.value, empresa: f.empresa.value, acepto: f.acepto.checked }) });
+      const d = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(d.error || 'No se ha podido enviar');
+      f.reset(); r.textContent = '¡Recibido! Te llamaremos lo antes posible para ver tu proyecto.';
+    } catch (err) {
+      r.classList.add('mal'); r.textContent = `${err.message}. También puedes llamarnos al 605 787 912 o al 663 081 922.`;
+    } finally { b.disabled = false; }
   });
 
   // La frase del manifiesto se parte en palabras (las <em> se conservan como una sola pieza)
@@ -64,6 +73,93 @@
   const lineas = $$('.cinta .linea'), cinta = $('.cinta'), telones = $$('.telon');
   const final = $('#final'), finalTexto = $('#final-texto');
   pila.forEach((c, i) => c.style.setProperty('--i', i));
+
+  // ---------- Proyectos reales: carril destacado, rejilla con filtros y visor ----------
+  const PROY = window.PROYECTOS || { categorias: [], destacados: [], proyectos: [] };
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const nombreCat = Object.fromEntries(PROY.categorias.map((c) => [c.id, c.nombre]));
+  const porId = Object.fromEntries(PROY.proyectos.map((p) => [p.id, p]));
+  const fotoG = (id) => `/web/fotos/g/${id}.jpg`, fotoP = (id) => `/web/fotos/p/${id}.jpg`;
+  const nFotos = (p) => `${p.fotos.length} foto${p.fotos.length === 1 ? '' : 's'}`;
+
+  // Fotos de fondo de las cartas de servicios, cargadas cuando se acercan
+  const fondos = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.style.backgroundImage = `url(${fotoG(e.target.dataset.foto)})`; fondos.unobserve(e.target);
+  }), { rootMargin: '600px 0px' });
+  $$('.carta-madera.foto').forEach((el) => fondos.observe(el));
+
+  carril.innerHTML = PROY.destacados.map((id) => porId[id]).filter(Boolean).map((p) => `
+    <button type="button" class="obra" data-proy="${esc(p.id)}" aria-label="Ver fotos: ${esc(p.titulo)}">
+      <img src="${fotoP(p.portada)}" alt="" loading="lazy" decoding="async">
+      <span class="pie-obra"><small>${esc(nombreCat[p.cat])}</small><b>${esc(p.titulo)}</b><span>${nFotos(p)}</span></span>
+    </button>`).join('');
+
+  const ANCHAS = new Set(['escalera-volada', 'cocina-crema-nogal', 'vestidor-isla', 'salon-belleza', 'porche', 'lavadero-plancha', 'gimnasio']);
+  const rejilla = $('#rejilla-proy'), filtrosProy = $('#filtros-proy');
+  const totalFotos = PROY.proyectos.reduce((s, p) => s + p.fotos.length, 0);
+  $('#proy-resumen').textContent = `${PROY.proyectos.length} proyectos y ${totalFotos} fotos de trabajos terminados. Toca uno para verlo entero.`;
+  rejilla.innerHTML = PROY.proyectos.map((p) => `
+    <button type="button" class="proy${ANCHAS.has(p.id) ? ' ancha' : ''}" data-proy="${esc(p.id)}" data-cat="${esc(p.cat)}">
+      <img src="${fotoP(p.portada)}" alt="" loading="lazy" decoding="async">
+      <span class="info"><small>${esc(nombreCat[p.cat])}</small><b>${esc(p.titulo)}</b><span>${nFotos(p)}</span></span>
+    </button>`).join('');
+  const cuentas = PROY.proyectos.reduce((m, p) => ({ ...m, [p.cat]: (m[p.cat] || 0) + 1 }), {});
+  filtrosProy.innerHTML = [`<button type="button" data-filtro="todos" aria-pressed="true">Todos<span>${PROY.proyectos.length}</span></button>`,
+    ...PROY.categorias.filter((c) => cuentas[c.id]).map((c) => `<button type="button" data-filtro="${esc(c.id)}" aria-pressed="false">${esc(c.nombre)}<span>${cuentas[c.id]}</span></button>`)].join('');
+  const vistaProy = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('dentro'); vistaProy.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  const tarjetas = $$('.proy', rejilla);
+  tarjetas.forEach((t, i) => { t.style.transitionDelay = `${(i % 4) * 70}ms`; vistaProy.observe(t); });
+  function filtrar(cat) {
+    $$('button', filtrosProy).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === cat)));
+    let k = 0;
+    tarjetas.forEach((t) => {
+      const ver = cat === 'todos' || t.dataset.cat === cat;
+      t.classList.toggle('oculto', !ver);
+      if (ver && !reducir) { t.classList.remove('dentro'); t.style.transitionDelay = `${(k++ % 8) * 60}ms`; requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('dentro'))); }
+    });
+  }
+  filtrosProy.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) filtrar(b.dataset.filtro); });
+  $$('.ver-cat').forEach((a) => a.addEventListener('click', () => filtrar(a.dataset.cat)));
+
+  // Visor a pantalla completa
+  const visor = $('#visor'), vImg = $('#visor-img'), vTiras = $('#visor-tiras');
+  let vProy = null, vI = 0;
+  function verFoto(i) {
+    const fs = vProy.fotos; vI = (i + fs.length) % fs.length;
+    const f = fs[vI];
+    vImg.classList.add('cambiando');
+    const nueva = new Image(); nueva.decoding = 'async'; nueva.src = fotoG(f.id);
+    const poner = () => { vImg.src = nueva.src; vImg.width = f.w; vImg.height = f.h; vImg.alt = `${vProy.titulo}, foto ${vI + 1} de ${fs.length}`; vImg.classList.remove('cambiando'); };
+    if (nueva.complete) poner(); else { nueva.onload = poner; nueva.onerror = poner; }
+    [1, -1].forEach((d) => { if (fs.length > 1) new Image().src = fotoG(fs[(vI + d + fs.length) % fs.length].id); });
+    $('#visor-cuenta').textContent = `${vI + 1} / ${fs.length}`;
+    $$('button', vTiras).forEach((b, k) => { b.setAttribute('aria-current', String(k === vI)); if (k === vI) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reducir ? 'auto' : 'smooth' }); });
+    $('#visor-ant').disabled = $('#visor-sig').disabled = fs.length < 2;
+  }
+  function abrirProyecto(id, i = 0) {
+    vProy = porId[id]; if (!vProy) return;
+    $('#visor-cat').textContent = nombreCat[vProy.cat] || '';
+    $('#visor-titulo').textContent = vProy.titulo;
+    $('#visor-desc').textContent = vProy.desc;
+    vTiras.innerHTML = vProy.fotos.map((f, k) => `<button type="button" data-i="${k}" aria-label="Foto ${k + 1}"><img src="${fotoP(f.id)}" alt="" loading="lazy"></button>`).join('');
+    vTiras.hidden = vProy.fotos.length < 2;
+    raiz.classList.add('visor-abierto');
+    if (!visor.open) visor.showModal();
+    verFoto(i);
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-proy]'); if (b) abrirProyecto(b.dataset.proy); });
+  vTiras.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) verFoto(Number(b.dataset.i)); });
+  $('#visor-ant').addEventListener('click', () => verFoto(vI - 1));
+  $('#visor-sig').addEventListener('click', () => verFoto(vI + 1));
+  $('#visor-cerrar').addEventListener('click', () => visor.close());
+  visor.addEventListener('close', () => raiz.classList.remove('visor-abierto'));
+  visor.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') verFoto(vI + 1); if (e.key === 'ArrowLeft') verFoto(vI - 1); });
+  let x0 = null;
+  $('#visor-escena').addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+  $('#visor-escena').addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 45) verFoto(vI + (e.clientX < x0 ? 1 : -1)); x0 = null; });
 
   let matActual = -1, cambio;
   function ponerMaterial(i) {
@@ -112,6 +208,11 @@
     const t = avance(trabajos);
     const sobra = Math.max(0, carril.scrollWidth - innerWidth);
     carril.style.transform = `translate3d(${(-sobra * t).toFixed(1)}px,0,0)`;
+    // Paralaje: cada foto se desliza un poco dentro de su marco
+    if (visible(trabajos) && !reducir) $$('.obra img', carril).forEach((img) => {
+      const r = img.parentElement.getBoundingClientRect();
+      img.style.transform = `translate3d(${(((r.left + r.width / 2) / innerWidth - 0.5) * -9).toFixed(2)}%,0,0)`;
+    });
     return { q, mq };
   }
 
