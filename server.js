@@ -23,7 +23,7 @@ const ESTATICOS = {
   '/aviso-legal': ['aviso-legal.html', 'text/html'], '/politica-de-privacidad': ['politica-de-privacidad.html', 'text/html'], '/politica-de-cookies': ['politica-de-cookies.html', 'text/html'],
   '/robots.txt': ['robots.txt', 'text/plain'], '/sitemap.xml': ['sitemap.xml', 'application/xml'], '/llms.txt': ['llms.txt', 'text/plain; charset=utf-8'],
   '/site.webmanifest': ['site.webmanifest', 'application/manifest+json'], '/og.jpg': ['og.jpg', 'image/jpeg'], '/favicon.ico': ['favicon.ico', 'image/x-icon'],
-  '/icon-192.png': ['icon-192.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'], '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
+  '/icon-48.png': ['icon-48.png', 'image/png'], '/icon-96.png': ['icon-96.png', 'image/png'], '/icon-192.png': ['icon-192.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'], '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
   '/e81ea7c575f9c85f1c46263263b2c016.txt': ['e81ea7c575f9c85f1c46263263b2c016.txt', 'text/plain'], '/web/web.css': ['web/web.css', 'text/css'], '/web/web.js': ['web/web.js', 'text/javascript'],
   '/web/vendor/three.min.js': ['web/vendor/three.min.js', 'text/javascript'], '/web/vendor/GLTFLoader.js': ['web/vendor/GLTFLoader.js', 'text/javascript'],
   '/web/monograma.glb': ['web/monograma.glb', 'model/gltf-binary'], '/web/armario.glb': ['web/armario.glb', 'model/gltf-binary'],
