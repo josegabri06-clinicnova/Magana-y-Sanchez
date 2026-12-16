@@ -36,6 +36,8 @@ export const NEGOCIO = {
 
 // Zonas: municipios de la Región de Murcia y pedanías cercanas al taller (Santa Cruz).
 export const PEDANIAS = ['Santa Cruz', 'Llano de Brujas', 'Alquerías', 'El Raal', 'Puente Tocinos', 'Monteagudo', 'Cabezo de Torres', 'Zarandona', 'Casillas', 'Torreagüera'];
+// Provincia de Alicante: sobre todo la Vega Baja, la más cercana al taller.
+export const ALICANTE = ['Orihuela', 'Torrevieja', 'Elche', 'Alicante', 'Pilar de la Horadada', 'Guardamar del Segura', 'Almoradí', 'Callosa de Segura', 'Santa Pola', 'Rojales', 'Benejúzar', 'Bigastro'];
 export const MUNICIPIOS = ['Murcia', 'Cartagena', 'Lorca', 'Molina de Segura', 'Alcantarilla', 'Santomera', 'Beniel', 'Las Torres de Cotillas', 'Alguazas', 'Archena', 'Cieza', 'Alhama de Murcia', 'Totana', 'Torre-Pacheco', 'San Javier', 'San Pedro del Pinatar', 'Los Alcázares', 'La Unión', 'Mazarrón', 'Águilas', 'Mula', 'Caravaca de la Cruz', 'Jumilla', 'Yecla', 'Fortuna', 'Abanilla', 'Librilla', 'Fuente Álamo'];
 
 const MADERAS = [
@@ -161,8 +163,8 @@ export const SERVICIOS = [
 
 // Preguntas generales (página /preguntas-frecuentes y resumen en la portada).
 export const FAQ = [
-  ['¿Dónde está la carpintería Magaña y Sánchez?', `El taller está en ${NEGOCIO.direccionVisible} (${NEGOCIO.pedania}, en la huerta de Murcia). Trabajamos en toda la Región de Murcia.`],
-  ['¿En qué zonas trabajáis?', 'En toda la Región de Murcia: Murcia capital y sus pedanías, Molina de Segura, Alcantarilla, Santomera, Cartagena, Lorca, el Mar Menor y el resto de municipios. Pregúntanos por tu zona.'],
+  ['¿Dónde está la carpintería Magaña y Sánchez?', `El taller está en ${NEGOCIO.direccionVisible} (${NEGOCIO.pedania}, en la huerta de Murcia). Trabajamos en toda la Región de Murcia y en la provincia de Alicante.`],
+  ['¿En qué zonas trabajáis?', 'En toda la Región de Murcia (Murcia capital y sus pedanías, Molina de Segura, Alcantarilla, Santomera, Cartagena, Lorca, el Mar Menor y el resto de municipios) y en la provincia de Alicante: Orihuela, Torrevieja, Elche, Alicante capital y el resto de la Vega Baja. Pregúntanos por tu zona.'],
   ['¿Cuánto cuesta un mueble a medida?', 'Depende de las medidas, la madera, el acabado y los herrajes. Por eso vamos a medir y te damos un presupuesto cerrado y por escrito antes de empezar, sin compromiso.'],
   ['¿El presupuesto tiene coste?', 'No. La visita para medir y el presupuesto son sin compromiso.'],
   ['¿Cuánto se tarda en fabricar un mueble a medida?', 'Depende del trabajo y de la carga del taller. Te indicamos el plazo con el presupuesto; cumplir los plazos acordados es algo que nuestros clientes destacan en sus reseñas.'],

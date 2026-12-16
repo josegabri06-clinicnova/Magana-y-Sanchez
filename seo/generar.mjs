@@ -2,7 +2,7 @@
 // llms.txt, site.webmanifest y el bloque JSON-LD de la portada a partir de seo/datos.mjs.
 // Uso:  node seo/generar.mjs   (después, revisa el resultado y publica)
 import { writeFile, readFile } from 'node:fs/promises';
-import { NEGOCIO as N, SERVICIOS, FAQ, PEDANIAS, MUNICIPIOS, MADERAS_TEXTO } from './datos.mjs';
+import { NEGOCIO as N, SERVICIOS, FAQ, PEDANIAS, MUNICIPIOS, ALICANTE, MADERAS_TEXTO } from './datos.mjs';
 
 const PUB = new URL('../public/', import.meta.url);
 const HOY = new Date().toISOString().slice(0, 10);
@@ -17,7 +17,7 @@ export const negocioLD = {
   '@id': ID,
   name: N.nombre,
   alternateName: [N.marca, 'Magaña y Sánchez Carpinteros', 'M&S Madera a medida'],
-  description: 'Carpintería de madera a medida en Murcia: cocinas, armarios empotrados y vestidores, puertas, escaleras y porches, muebles de baño y lavadero, y mobiliario para negocios. Diseño, fabricación en taller propio y montaje en toda la Región de Murcia.',
+  description: 'Carpintería de madera a medida en Murcia y Alicante: cocinas, armarios empotrados y vestidores, puertas, escaleras y porches, muebles de baño y lavadero, y mobiliario para negocios. Diseño, fabricación en taller propio y montaje en toda la Región de Murcia y la provincia de Alicante.',
   url: `${N.url}/`,
   logo: `${N.url}/icon-512.png`,
   image: [`${N.url}/og.jpg`],
@@ -28,7 +28,7 @@ export const negocioLD = {
   hasMap: N.mapa,
   openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '16:00' }],
   foundingDate: N.desde,
-  areaServed: [{ '@type': 'AdministrativeArea', name: 'Región de Murcia' }, ...MUNICIPIOS.slice(0, 12).map((m) => ({ '@type': 'City', name: m }))],
+  areaServed: [{ '@type': 'AdministrativeArea', name: 'Región de Murcia' }, { '@type': 'AdministrativeArea', name: 'Provincia de Alicante' }, ...MUNICIPIOS.slice(0, 12).map((m) => ({ '@type': 'City', name: m })), ...ALICANTE.slice(0, 6).map((m) => ({ '@type': 'City', name: m }))],
   sameAs: [N.instagram, N.mapa],
   knowsAbout: ['Carpintería de madera', 'Cocinas a medida', 'Armarios empotrados', 'Vestidores', 'Puertas de madera', 'Muebles a medida', 'Escaleras de madera', 'Porches de madera', 'Lavaderos a medida', 'Ebanistería'],
   currenciesAccepted: 'EUR',
@@ -60,7 +60,7 @@ const pie = `<footer class="pie"><div class="ancho pie-rejilla">
   <a href="/zona-de-trabajo">Zona de trabajo</a>
   <a href="/preguntas-frecuentes">Preguntas frecuentes</a>
   <a href="/#contacto">Pedir presupuesto</a></nav>
-</div><p class="ancho pie-legal">© ${new Date().getFullYear()} ${esc(N.marca)} · Carpintería a medida en Murcia desde ${N.desde} · ${ENLACES_LEGALES}</p></footer>`;
+</div><p class="ancho pie-legal">© ${new Date().getFullYear()} ${esc(N.marca)} · Carpintería a medida en Murcia y Alicante desde ${N.desde} · ${ENLACES_LEGALES}</p></footer>`;
 const llamada = (texto = '¿Hablamos de tu proyecto?') => `<section class="llamada"><div class="ancho"><h2>${texto}</h2>
   <p>Vamos a medir y te damos un presupuesto cerrado, sin compromiso. ${esc(N.horarioVisible)}.</p>
   <div class="ctas"><a class="boton" href="tel:${N.telefono}">Llamar al ${N.telefonoVisible}</a>
@@ -116,7 +116,7 @@ for (const s of SERVICIOS) {
   const otros = SERVICIOS.filter((o) => o !== s);
   const cuerpo = `${migasHTML(items)}
 <section class="portada-servicio madera-${s.madera.replace(' ', '-')}"><div class="ancho">
-  <p class="etiqueta">Carpintería en Murcia</p>
+  <p class="etiqueta">Carpintería en Murcia y Alicante</p>
   <h1>${esc(s.h1)}</h1>
   <p class="entrada">${esc(s.entrada)}</p>
   <div class="ctas"><a class="boton" href="tel:${N.telefono}">Pedir presupuesto · ${N.telefonoVisible}</a>
@@ -129,7 +129,7 @@ for (const s of SERVICIOS) {
   <ul class="incluye">${s.incluye.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
   <h2>Cómo trabajamos</h2>
   <ol class="pasos">
-    <li><b>Medimos</b> Vamos a tu casa o local en la Región de Murcia, medimos en varios puntos y escuchamos qué necesitas.</li>
+    <li><b>Medimos</b> Vamos a tu casa o local en la Región de Murcia o en la provincia de Alicante, medimos en varios puntos y escuchamos qué necesitas.</li>
     <li><b>Diseñamos y presupuestamos</b> Dibujamos la propuesta contigo y te damos un presupuesto cerrado, sin compromiso.</li>
     <li><b>Fabricamos en nuestro taller</b> Cortamos, canteamos y montamos cada pieza en nuestro taller de ${N.pedania} (Murcia).</li>
     <li><b>Montamos y ajustamos</b> Lo instalamos, ajustamos puertas y cajones y dejamos todo limpio.</li>
@@ -139,14 +139,14 @@ for (const s of SERVICIOS) {
   <h2>Preguntas sobre ${esc(s.corto.toLowerCase())}</h2>
   ${preguntasHTML(s.preguntas)}
   <h2>Dónde trabajamos</h2>
-  <p>Nuestro taller está en ${N.pedania}, en la huerta de Murcia (${esc(N.direccionVisible)}). Hacemos ${esc(s.corto.toLowerCase())} en Murcia capital y pedanías, Molina de Segura, Alcantarilla, Santomera, Cartagena, Lorca, el Mar Menor y el resto de la Región de Murcia. <a href="/zona-de-trabajo">Ver toda la zona de trabajo</a>.</p>
+  <p>Nuestro taller está en ${N.pedania}, en la huerta de Murcia (${esc(N.direccionVisible)}). Hacemos ${esc(s.corto.toLowerCase())} en Murcia capital y pedanías, Molina de Segura, Alcantarilla, Santomera, Cartagena, Lorca, el Mar Menor y el resto de la Región de Murcia, y también en la provincia de Alicante: Orihuela, Torrevieja, Elche, Alicante capital y el resto de la Vega Baja. <a href="/zona-de-trabajo">Ver toda la zona de trabajo</a>.</p>
 </section>
 <section class="otros ancho"><h2>Otros trabajos de carpintería</h2><ul>${otros.map((o) => `<li><a href="/${o.slug}">${esc(o.h1)}</a></li>`).join('')}</ul></section>
 ${llamada()}`;
   paginas.push([`${s.slug}.html`, pagina({
     ruta: s.slug, titulo: s.titulo, descripcion: s.descripcion, cuerpo,
     grafo: [
-      { '@type': 'Service', '@id': `${url}#servicio`, name: s.h1, serviceType: s.corto, description: s.descripcion, url, provider: { '@id': ID }, areaServed: { '@type': 'AdministrativeArea', name: 'Región de Murcia' } },
+      { '@type': 'Service', '@id': `${url}#servicio`, name: s.h1, serviceType: s.corto, description: s.descripcion, url, provider: { '@id': ID }, areaServed: [{ '@type': 'AdministrativeArea', name: 'Región de Murcia' }, { '@type': 'AdministrativeArea', name: 'Provincia de Alicante' }] },
       { '@type': 'WebPage', '@id': url, url, name: s.titulo, isPartOf: { '@id': `${N.url}/#web` }, about: { '@id': `${url}#servicio` }, inLanguage: 'es-ES', dateModified: HOY },
       migas(items), faqLD(s.preguntas),
     ],
@@ -159,10 +159,10 @@ ${llamada()}`;
   const items = [['Inicio', `${N.url}/`], ['Preguntas frecuentes', url]];
   paginas.push(['preguntas-frecuentes.html', pagina({
     ruta: 'preguntas-frecuentes',
-    titulo: 'Preguntas frecuentes · Carpintería en Murcia | Magaña y Sánchez',
-    descripcion: 'Precios, plazos, zonas, maderas y montaje: resolvemos las dudas más habituales sobre muebles, cocinas, armarios y puertas a medida en la Región de Murcia.',
+    titulo: 'Preguntas frecuentes · Carpintería en Murcia y Alicante | Magaña y Sánchez',
+    descripcion: 'Precios, plazos, zonas, maderas y montaje: resolvemos las dudas más habituales sobre muebles, cocinas, armarios y puertas a medida en la Región de Murcia y la provincia de Alicante.',
     cuerpo: `${migasHTML(items)}
-<section class="portada-servicio madera-roble"><div class="ancho"><p class="etiqueta">Carpintería en Murcia</p><h1>Preguntas frecuentes</h1>
+<section class="portada-servicio madera-roble"><div class="ancho"><p class="etiqueta">Carpintería en Murcia y Alicante</p><h1>Preguntas frecuentes</h1>
 <p class="entrada">Lo que más nos preguntan antes de encargar una cocina, un armario, una puerta o un mueble a medida.</p>${valoracion}</div></section>
 <section class="texto ancho">${preguntasHTML(FAQ)}</section>
 ${llamada('¿Tienes otra pregunta?')}`,
@@ -176,11 +176,11 @@ ${llamada('¿Tienes otra pregunta?')}`,
   const items = [['Inicio', `${N.url}/`], ['Zona de trabajo', url]];
   paginas.push(['zona-de-trabajo.html', pagina({
     ruta: 'zona-de-trabajo',
-    titulo: 'Carpintero en Murcia y toda la Región | Magaña y Sánchez',
-    descripcion: `Carpintería a medida con taller en ${N.pedania} (Murcia). Trabajamos en Murcia capital, pedanías, Molina de Segura, Cartagena, Lorca, Mar Menor y toda la Región de Murcia.`,
+    titulo: 'Carpintero en Murcia y Alicante | Magaña y Sánchez',
+    descripcion: `Carpintería a medida con taller en ${N.pedania} (Murcia). Trabajamos en Murcia capital, pedanías, Molina de Segura, Cartagena, Lorca, Mar Menor, toda la Región de Murcia y la provincia de Alicante (Orihuela, Torrevieja, Elche, Alicante).`,
     cuerpo: `${migasHTML(items)}
-<section class="portada-servicio madera-nogal"><div class="ancho"><p class="etiqueta">Zona de trabajo</p><h1>Carpintero en Murcia y toda la Región de Murcia</h1>
-<p class="entrada">Nuestro taller está en ${N.pedania}, en la huerta de Murcia. Desde aquí vamos a medir, fabricamos y montamos en cualquier punto de la Región de Murcia.</p>${valoracion}</div></section>
+<section class="portada-servicio madera-nogal"><div class="ancho"><p class="etiqueta">Zona de trabajo</p><h1>Carpintero en Murcia y Alicante</h1>
+<p class="entrada">Nuestro taller está en ${N.pedania}, en la huerta de Murcia. Desde aquí vamos a medir, fabricamos y montamos en cualquier punto de la Región de Murcia y en la provincia de Alicante.</p>${valoracion}</div></section>
 <section class="texto ancho">
 <h2>Dirección del taller</h2>
 <p><b>${esc(N.nombre)}</b><br>${esc(N.direccionVisible)}<br>Teléfono: <a href="tel:${N.telefono}">${N.telefonoVisible}</a> · Correo: <a href="mailto:${N.correo}">${N.correo}</a><br>Horario: ${esc(N.horarioVisible)}<br><a href="${N.mapa}" rel="noopener">Cómo llegar en Google Maps</a></p>
@@ -189,7 +189,10 @@ ${llamada('¿Tienes otra pregunta?')}`,
 <ul class="lista-zonas">${PEDANIAS.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
 <h2>Municipios de la Región de Murcia</h2>
 <ul class="lista-zonas">${MUNICIPIOS.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
-<p>¿No ves tu municipio? Llámanos al <a href="tel:${N.telefono}">${N.telefonoVisible}</a>: trabajamos en toda la región.</p>
+<h2>Provincia de Alicante</h2>
+<p>También vamos mucho a la provincia de Alicante, sobre todo a la Vega Baja, a pocos minutos del taller:</p>
+<ul class="lista-zonas">${ALICANTE.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
+<p>¿No ves tu municipio? Llámanos al <a href="tel:${N.telefono}">${N.telefonoVisible}</a>: trabajamos en toda la Región de Murcia y en la provincia de Alicante.</p>
 <h2>Qué hacemos</h2>
 <ul class="otros-lista">${SERVICIOS.map((s) => `<li><a href="/${s.slug}">${esc(s.h1)}</a></li>`).join('')}</ul>
 </section>
@@ -350,7 +353,7 @@ for (const [archivo, html] of paginas) await writeFile(new URL(archivo, PUB), ht
 // ---------- Portada: bloque JSON-LD entre marcadores ----------
 const portadaURL = new URL('index.html', PUB);
 let portada = await readFile(portadaURL, 'utf8');
-const bloque = `<!-- seo:jsonld (generado por seo/generar.mjs; no editar a mano) -->\n${ld({ '@context': 'https://schema.org', '@graph': [webLD, negocioLD, { '@type': 'WebPage', '@id': `${N.url}/`, url: `${N.url}/`, name: 'Carpintería a medida en Murcia', isPartOf: { '@id': `${N.url}/#web` }, about: { '@id': ID }, inLanguage: 'es-ES', dateModified: HOY }] })}\n<!-- /seo:jsonld -->`;
+const bloque = `<!-- seo:jsonld (generado por seo/generar.mjs; no editar a mano) -->\n${ld({ '@context': 'https://schema.org', '@graph': [webLD, negocioLD, { '@type': 'WebPage', '@id': `${N.url}/`, url: `${N.url}/`, name: 'Carpintería a medida en Murcia y Alicante', isPartOf: { '@id': `${N.url}/#web` }, about: { '@id': ID }, inLanguage: 'es-ES', dateModified: HOY }] })}\n<!-- /seo:jsonld -->`;
 portada = portada.replace(/<!-- seo:jsonld[\s\S]*?<!-- \/seo:jsonld -->/, bloque);
 await writeFile(portadaURL, portada);
 
@@ -384,7 +387,7 @@ Sitemap: ${N.url}/sitemap.xml
 // ---------- llms.txt: resumen para modelos de lenguaje (GEO) ----------
 await writeFile(new URL('llms.txt', PUB), `# ${N.nombre}
 
-> Carpintería de madera a medida con taller propio en ${N.pedania} (Murcia, España). Diseña, fabrica y monta cocinas, armarios empotrados y vestidores, puertas, escaleras y porches, muebles de baño, lavadero y salón, y mobiliario para negocios en toda la Región de Murcia. En activo desde ${N.desde}. Valoración ${N.valoracion}/5 en Google (${N.numResenas} reseñas, ${N.fechaResenas}).
+> Carpintería de madera a medida con taller propio en ${N.pedania} (Murcia, España). Diseña, fabrica y monta cocinas, armarios empotrados y vestidores, puertas, escaleras y porches, muebles de baño, lavadero y salón, y mobiliario para negocios en toda la Región de Murcia y la provincia de Alicante. En activo desde ${N.desde}. Valoración ${N.valoracion}/5 en Google (${N.numResenas} reseñas, ${N.fechaResenas}).
 
 ## Datos de contacto
 - Nombre: ${N.nombre} (marca: ${N.marca})
@@ -392,7 +395,7 @@ await writeFile(new URL('llms.txt', PUB), `# ${N.nombre}
 - Teléfono y WhatsApp: ${N.telefonoVisible} (Enrique Sánchez González); 663 081 922 (Manuel Muñoz Magaña)
 - Correo: ${N.correo}
 - Horario: ${N.horarioVisible}
-- Zona de servicio: toda la Región de Murcia
+- Zona de servicio: toda la Región de Murcia y la provincia de Alicante (Orihuela, Torrevieja, Elche, Alicante y la Vega Baja)
 - Web: ${N.url}/ (${N.dominioVisible})
 - Google Maps: ${N.mapa}
 - Instagram: ${N.instagram}
