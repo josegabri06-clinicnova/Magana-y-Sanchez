@@ -46,18 +46,25 @@ const faqLD = (lista) => ({ '@type': 'FAQPage', mainEntity: lista.map(([q, a]) =
 // ---------- Plantilla común ----------
 const ENLACES_LEGALES = '<a href="/aviso-legal">Aviso legal</a> · <a href="/politica-de-privacidad">Privacidad</a> · <a href="/politica-de-cookies">Cookies</a>';
 const cabecera = `<header class="cab"><a class="marca" href="/"><img src="/monograma-limpio.png" alt="" width="46" height="38"><b>${esc(N.marca)}</b></a>
-  <nav class="menu" aria-label="Secciones"><a href="/#servicios">Servicios</a><a href="/zona-de-trabajo">Zona</a><a href="/preguntas-frecuentes">Preguntas</a><a href="/#contacto">Contacto</a></nav>
+  <nav class="menu" aria-label="Secciones"><a href="/#servicios">Servicios</a>
+  <a href="/zona-de-trabajo">Zona</a>
+  <a href="/preguntas-frecuentes">Preguntas</a>
+  <a href="/#contacto">Contacto</a></nav>
   <a class="boton llamar" href="tel:${N.telefono}">Llamar ${N.telefonoVisible}</a></header>`;
 const pie = `<footer class="pie"><div class="ancho pie-rejilla">
   <div><p class="pie-marca"><b>${esc(N.nombre)}</b></p>
     <address>${esc(N.direccionVisible)}<br><a href="tel:${N.telefono}">${N.telefonoVisible}</a> · <a href="mailto:${N.correo}">${N.correo}</a><br>${esc(N.horarioVisible)}</address>
     <p><a href="${N.mapa}" rel="noopener">Ver en Google Maps</a> · <a href="${N.instagram}" rel="noopener">Instagram ${N.instagramUsuario}</a></p></div>
-  <nav aria-label="Servicios"><b>Servicios</b>${SERVICIOS.map((s) => `<a href="/${s.slug}">${esc(s.corto)}</a>`).join('')}</nav>
-  <nav aria-label="Información"><b>Información</b><a href="/">Inicio</a><a href="/zona-de-trabajo">Zona de trabajo</a><a href="/preguntas-frecuentes">Preguntas frecuentes</a><a href="/#contacto">Pedir presupuesto</a></nav>
+  <nav aria-label="Servicios"><b>Servicios</b>${SERVICIOS.map((s) => `<a href="/${s.slug}">${esc(s.corto)}</a>`).join('\n')}</nav>
+  <nav aria-label="Información"><b>Información</b><a href="/">Inicio</a>
+  <a href="/zona-de-trabajo">Zona de trabajo</a>
+  <a href="/preguntas-frecuentes">Preguntas frecuentes</a>
+  <a href="/#contacto">Pedir presupuesto</a></nav>
 </div><p class="ancho pie-legal">© ${new Date().getFullYear()} ${esc(N.marca)} · Carpintería a medida en Murcia desde ${N.desde} · ${ENLACES_LEGALES}</p></footer>`;
 const llamada = (texto = '¿Hablamos de tu proyecto?') => `<section class="llamada"><div class="ancho"><h2>${texto}</h2>
   <p>Vamos a medir y te damos un presupuesto cerrado, sin compromiso. ${esc(N.horarioVisible)}.</p>
-  <div class="ctas"><a class="boton" href="tel:${N.telefono}">Llamar al ${N.telefonoVisible}</a><a class="boton claro" href="${N.whatsapp}?text=${encodeURIComponent('Hola, quería pedir presupuesto para un trabajo de carpintería.')}" rel="noopener">Escribir por WhatsApp</a></div></div></section>`;
+  <div class="ctas"><a class="boton" href="tel:${N.telefono}">Llamar al ${N.telefonoVisible}</a>
+  <a class="boton claro" href="${N.whatsapp}?text=${encodeURIComponent('Hola, quería pedir presupuesto para un trabajo de carpintería.')}" rel="noopener">Escribir por WhatsApp</a></div></div></section>`;
 
 function pagina({ ruta, titulo, descripcion, cuerpo, grafo, imagen = 'og.jpg', robots = 'index, follow, max-image-preview:large, max-snippet:-1' }) {
   const url = `${N.url}/${ruta}`;
@@ -112,7 +119,8 @@ for (const s of SERVICIOS) {
   <p class="etiqueta">Carpintería en Murcia</p>
   <h1>${esc(s.h1)}</h1>
   <p class="entrada">${esc(s.entrada)}</p>
-  <div class="ctas"><a class="boton" href="tel:${N.telefono}">Pedir presupuesto · ${N.telefonoVisible}</a><a class="boton claro" href="${N.whatsapp}?text=${encodeURIComponent(`Hola, quería presupuesto de ${s.corto.toLowerCase()}.`)}" rel="noopener">WhatsApp</a></div>
+  <div class="ctas"><a class="boton" href="tel:${N.telefono}">Pedir presupuesto · ${N.telefonoVisible}</a>
+  <a class="boton claro" href="${N.whatsapp}?text=${encodeURIComponent(`Hola, quería presupuesto de ${s.corto.toLowerCase()}.`)}" rel="noopener">WhatsApp</a></div>
   ${valoracion}
 </div></section>
 <section class="texto ancho">
