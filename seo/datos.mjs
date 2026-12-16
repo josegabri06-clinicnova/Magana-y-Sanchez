@@ -9,8 +9,8 @@ export const NEGOCIO = {
   // Titular de la web (aviso legal y protección de datos): autónomo.
   titular: 'Enrique Sánchez González',
   nif: '49275709A',
-  url: 'https://www.xn--magaaysanchez-lkb.com', // www.magañaysanchez.com en punycode
-  dominioVisible: 'magañaysanchez.com',
+  url: 'https://www.myscarpinteros.com',
+  dominioVisible: 'myscarpinteros.com',
   telefono: '+34605787912',
   socios: [['Enrique Sánchez González', '+34605787912'], ['Manuel Muñoz Magaña', '+34663081922']],
   telefonoVisible: '605 78 79 12',

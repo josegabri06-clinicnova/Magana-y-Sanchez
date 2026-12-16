@@ -6,7 +6,7 @@
     enrique: { nombre: 'Enrique Sánchez González', corto: 'Enrique', tel: '+34605787912', telVisible: '605 787 912' },
     manuel: { nombre: 'Manuel Muñoz Magaña', corto: 'Manuel', tel: '+34663081922', telVisible: '663 081 922' },
   };
-  const CORREO = 'maganaysanchez@gmail.com', WEB = 'magañaysanchez.com';
+  const CORREO = 'maganaysanchez@gmail.com', WEB = 'myscarpinteros.com';
   const clave = document.body.dataset.persona, P = PERSONAS[clave];
   const $ = (s) => document.querySelector(s);
   const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;

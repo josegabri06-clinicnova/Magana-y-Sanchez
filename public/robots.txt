@@ -1,4 +1,4 @@
-# Magaña y Sánchez · magañaysanchez.com
+# Magaña y Sánchez · myscarpinteros.com
 # Buscadores y asistentes de IA pueden leer toda la web pública. El panel de administración es privado.
 
 User-agent: *
@@ -26,4 +26,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://www.xn--magaaysanchez-lkb.com/sitemap.xml
+Sitemap: https://www.myscarpinteros.com/sitemap.xml

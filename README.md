@@ -66,7 +66,7 @@ El formulario de la web (`/api/contacto`) guarda cada solicitud en la pestaña *
 2. En *API Keys* crea una clave con permiso de envío.
 3. En Vercel → proyecto → *Settings → Environment Variables* añade `RESEND_API_KEY` (Production) y vuelve a desplegar.
 
-Mientras no haya clave, las solicitudes siguen llegando al panel. Con la cuenta de pruebas de Resend solo se puede enviar al correo con el que te registraste; para mandar desde `presupuestos@magañaysanchez.com` verifica el dominio en Resend y pon `CORREO_REMITENTE`. Para cambiar el destino usa `CORREO_DESTINO`. El correo lleva botones para llamar, abrir WhatsApp y responder al cliente.
+Mientras no haya clave, las solicitudes siguen llegando al panel. Con la cuenta de pruebas de Resend solo se puede enviar al correo con el que te registraste; para mandar desde `presupuestos@myscarpinteros.com` verifica el dominio en Resend y pon `CORREO_REMITENTE`. Para cambiar el destino usa `CORREO_DESTINO`. El correo lleva botones para llamar, abrir WhatsApp y responder al cliente.
 
 ## Tarjetas de visita
 
