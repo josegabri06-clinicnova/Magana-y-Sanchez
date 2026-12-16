@@ -112,10 +112,11 @@
   }), { threshold: 0.12 });
   const tarjetas = $$('.proy', rejilla);
   tarjetas.forEach((t, i) => { t.style.transitionDelay = `${(i % 4) * 70}ms`; vistaProy.observe(t); });
-  // En el móvil se enseñan primero unos pocos (variados, una categoría tras otra) y el resto con «Ver más proyectos»
-  const movilProy = matchMedia('(max-width:620px)'), PRIMEROS = 8, MAS_PROY = 12;
+  // Se enseñan primero unos pocos (variados, una categoría tras otra) y el resto con «Ver más proyectos»
+  const movilProy = matchMedia('(max-width:620px)');
+  const FILAS = 4, masFilas = () => (movilProy.matches ? 6 : 4);   // filas que se ven al principio y que añade cada clic
   const masProy = $('#mas-proy'), masProyN = $('#mas-proy-n');
-  let catActual = 'todos', tope = PRIMEROS;
+  let catActual = 'todos', filas = FILAS;
   {
     const porCat = {}; tarjetas.forEach((t) => (porCat[t.dataset.cat] ||= []).push(t));
     const colas = Object.values(porCat); let n = 0;
@@ -124,10 +125,24 @@
   function recortar(animar) {
     const visibles = tarjetas.filter((t) => catActual === 'todos' || t.dataset.cat === catActual)
       .sort((a, b) => a.dataset.orden - b.dataset.orden);
-    const max = movilProy.matches ? tope : Infinity;
+    // Se cuentan casillas (una tarjeta ancha ocupa dos) para llenar las filas pedidas sin dejar huecos al final
+    const cols = getComputedStyle(rejilla).gridTemplateColumns.split(' ').length || 1;
+    const casillas = (t) => { const c = getComputedStyle(t); return /span 2/.test(c.gridColumnStart + c.gridColumnEnd) ? 2 : 1; };
+    // Simula el reparto de la rejilla (grid-auto-flow:dense) y devuelve cuántas filas completas salen, o -1 si queda algún hueco
+    const filasLlenas = (lista) => {
+      const g = [];
+      const cabe = (r, c, w) => { for (let k = 0; k < w; k++) if (c + k >= cols || (g[r] && g[r][c + k])) return false; return true; };
+      for (const t of lista) {
+        const w = Math.min(casillas(t), cols);
+        colocar: for (let r = 0; ; r++) for (let c = 0; c <= cols - w; c++) if (cabe(r, c, w)) { g[r] ||= []; for (let k = 0; k < w; k++) g[r][c + k] = true; break colocar; }
+      }
+      return g.every((f) => f.filter(Boolean).length === cols) ? g.length : -1;
+    };
+    let max = visibles.length;
+    for (let n = 1; n < visibles.length; n++) if (filasLlenas(visibles.slice(0, n)) >= filas) { max = n; break; }
     let k = 0;
     tarjetas.forEach((t) => {
-      const fuera = movilProy.matches && visibles.indexOf(t) >= max;
+      const fuera = visibles.indexOf(t) >= max;
       const estaba = t.classList.contains('recortado');
       t.classList.toggle('recortado', fuera);
       if (animar && estaba && !fuera && !reducir) { t.classList.remove('dentro'); t.style.transitionDelay = `${(k++ % 8) * 60}ms`; requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('dentro'))); }
@@ -136,12 +151,12 @@
     masProy.hidden = quedan === 0;
     masProyN.textContent = `${quedan} más`;
   }
-  masProy.addEventListener('click', () => { tope += MAS_PROY; recortar(true); });
-  movilProy.addEventListener('change', () => recortar(false));
+  masProy.addEventListener('click', () => { filas += masFilas(); recortar(true); });
+  addEventListener('resize', () => recortar(false));
   recortar(false);
   function filtrar(cat) {
     filtrosProy.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === cat)));
-    catActual = cat; tope = PRIMEROS; recortar(false);
+    catActual = cat; filas = FILAS; recortar(false);
     let k = 0;
     tarjetas.forEach((t) => {
       const ver = cat === 'todos' || t.dataset.cat === cat;

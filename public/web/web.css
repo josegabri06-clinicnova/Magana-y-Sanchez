@@ -176,6 +176,7 @@ html.nogl .final-texto { opacity:1; top:40%; }
 .proy.dentro { opacity:1; transform:none; }
 .proy.oculto { display:none; }
 .proy.ancha { grid-column:span 2; aspect-ratio:8/5; }
+.proy { order:var(--orden, 0); }
 .proy.recortado { display:none; }
 .mas-proy { display:flex; justify-content:center; margin-top:22px; }
 .mas-proy .boton { gap:8px; min-width:min(100%, 280px); }
