@@ -180,7 +180,7 @@ export function crearManejador(env = process.env, opciones = {}) {
         envios.set(ip, [...marcas, ahora]);
         const a = await almacen();
         const { id } = await modificar(a, guardarSolicitud, solicitud);
-        const correo = await enviarSolicitud(env, solicitud, opciones.fetch).catch((e) => { console.error(e.message); return 'error'; });
+        const correo = await enviarSolicitud(env, solicitud, opciones.fetch, opciones.smtp).catch((e) => { console.error(e.message); return 'error'; });
         await modificar(a, marcarSolicitud, { id, correo }).catch(() => {});
         return enviar(200, { ok: true });
       }

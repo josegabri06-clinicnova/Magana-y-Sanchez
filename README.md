@@ -60,13 +60,18 @@ Si cambia el texto legal, actualiza `LEGAL_FECHA` en `seo/generar.mjs`.
 
 ## Solicitudes de presupuesto por correo
 
-El formulario de la web (`/api/contacto`) guarda cada solicitud en la pestaña **Solicitudes** del panel y además la manda a **maganaysanchez@gmail.com** con [Resend](https://resend.com):
+El formulario de la web (`/api/contacto`) guarda cada solicitud en la pestaña **Solicitudes** del panel y además la manda por correo a **maganaysanchez@gmail.com**, por SMTP:
 
-1. Crea una cuenta gratuita en resend.com con el correo maganaysanchez@gmail.com.
-2. En *API Keys* crea una clave con permiso de envío.
-3. En Vercel → proyecto → *Settings → Environment Variables* añade `RESEND_API_KEY` (Production) y vuelve a desplegar.
+1. En la cuenta de Google maganaysanchez@gmail.com activa la verificación en dos pasos (Cuenta de Google → Seguridad).
+2. Entra en <https://myaccount.google.com/apppasswords>, crea una contraseña de aplicación (p. ej. «Web») y copia las 16 letras.
+3. En Vercel → proyecto → *Settings → Environment Variables* añade, en Production:
+   - `SMTP_USER` = `maganaysanchez@gmail.com`
+   - `SMTP_PASS` = la contraseña de aplicación (con o sin espacios, da igual)
+4. Vuelve a desplegar y manda una solicitud de prueba desde la web. En el panel, la solicitud sale como «enviado» o «error».
 
-Mientras no haya clave, las solicitudes siguen llegando al panel. Con la cuenta de pruebas de Resend solo se puede enviar al correo con el que te registraste; para mandar desde `presupuestos@myscarpinteros.com` verifica el dominio en Resend y pon `CORREO_REMITENTE`. Para cambiar el destino usa `CORREO_DESTINO`. El correo lleva botones para llamar, abrir WhatsApp y responder al cliente.
+Por defecto usa Gmail (`smtp.gmail.com`, puerto 465). Para otro proveedor (IONOS, Hostinger, Outlook…) añade también `SMTP_HOST` y `SMTP_PORT` (465 con SSL, o 587). `CORREO_DESTINO` cambia a dónde llega (varios separados por comas) y `CORREO_REMITENTE` desde qué dirección sale; con Gmail conviene dejarlo vacío para que salga de la propia cuenta. Al pulsar «Responder» en el correo se contesta directamente al cliente. El correo lleva botones para llamar, abrir WhatsApp y responder.
+
+Si no hay SMTP configurado pero sí `RESEND_API_KEY`, se usa [Resend](https://resend.com) como alternativa. Sin ninguno de los dos, las solicitudes siguen llegando al panel.
 
 ## Tarjetas de visita
 

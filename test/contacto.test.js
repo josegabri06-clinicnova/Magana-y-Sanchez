@@ -30,6 +30,33 @@ test('una solicitud válida se guarda en el panel y se manda al correo del talle
   } finally { w.s.close(); }
 });
 
+test('con SMTP_USER y SMTP_PASS se envía por SMTP (y tiene prioridad sobre Resend)', async () => {
+  const almacen = almacenMemoria(), enviados = [];
+  const smtp = { sendMail: async (m) => { enviados.push(m); return { messageId: 'x' }; } };
+  const fetchFalso = async () => { throw new Error('no debería llamar a Resend'); };
+  const w = await web({ SMTP_USER: 'maganaysanchez@gmail.com', SMTP_PASS: 'abcd efgh ijkl mnop', RESEND_API_KEY: 're_prueba' }, { almacen, fetch: fetchFalso, smtp });
+  try {
+    assert.equal((await w.enviar(valida)).status, 200);
+    assert.equal((await almacen.leer()).datos.solicitudes[0].correo, 'enviado');
+    assert.equal(enviados.length, 1);
+    assert.deepEqual(enviados[0].to, ['maganaysanchez@gmail.com']);
+    assert.match(enviados[0].from, /<maganaysanchez@gmail\.com>$/);
+    assert.equal(enviados[0].replyTo, '"Lucía Pérez" <lucia@ejemplo.es>');
+    assert.match(enviados[0].subject, /Cocina · Lucía Pérez/);
+  } finally { w.s.close(); }
+});
+
+test('si el SMTP falla la solicitud queda guardada y marcada con error', async () => {
+  const almacen = almacenMemoria();
+  const smtp = { sendMail: async () => { const e = new Error('Invalid login'); e.code = 'EAUTH'; throw e; } };
+  const w = await web({ SMTP_USER: 'a@b.es', SMTP_PASS: 'x' }, { almacen, smtp });
+  const errores = console.error; console.error = () => {};
+  try {
+    assert.equal((await w.enviar(valida)).status, 200);
+    assert.equal((await almacen.leer()).datos.solicitudes[0].correo, 'error');
+  } finally { console.error = errores; w.s.close(); }
+});
+
 test('sin clave de correo la solicitud se guarda igual; el campo trampa y el abuso se frenan', async () => {
   const almacen = almacenMemoria();
   const w = await web({}, { almacen });
