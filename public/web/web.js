@@ -112,8 +112,36 @@
   }), { threshold: 0.12 });
   const tarjetas = $$('.proy', rejilla);
   tarjetas.forEach((t, i) => { t.style.transitionDelay = `${(i % 4) * 70}ms`; vistaProy.observe(t); });
+  // En el móvil se enseñan primero unos pocos (variados, una categoría tras otra) y el resto con «Ver más proyectos»
+  const movilProy = matchMedia('(max-width:620px)'), PRIMEROS = 8, MAS_PROY = 12;
+  const masProy = $('#mas-proy'), masProyN = $('#mas-proy-n');
+  let catActual = 'todos', tope = PRIMEROS;
+  {
+    const porCat = {}; tarjetas.forEach((t) => (porCat[t.dataset.cat] ||= []).push(t));
+    const colas = Object.values(porCat); let n = 0;
+    for (let i = 0; colas.some((c) => c[i]); i++) colas.forEach((c) => { if (c[i]) { c[i].dataset.orden = n; c[i].style.setProperty('--orden', n++); } });
+  }
+  function recortar(animar) {
+    const visibles = tarjetas.filter((t) => catActual === 'todos' || t.dataset.cat === catActual)
+      .sort((a, b) => a.dataset.orden - b.dataset.orden);
+    const max = movilProy.matches ? tope : Infinity;
+    let k = 0;
+    tarjetas.forEach((t) => {
+      const fuera = movilProy.matches && visibles.indexOf(t) >= max;
+      const estaba = t.classList.contains('recortado');
+      t.classList.toggle('recortado', fuera);
+      if (animar && estaba && !fuera && !reducir) { t.classList.remove('dentro'); t.style.transitionDelay = `${(k++ % 8) * 60}ms`; requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('dentro'))); }
+    });
+    const quedan = Math.max(0, visibles.length - max);
+    masProy.hidden = quedan === 0;
+    masProyN.textContent = `${quedan} más`;
+  }
+  masProy.addEventListener('click', () => { tope += MAS_PROY; recortar(true); });
+  movilProy.addEventListener('change', () => recortar(false));
+  recortar(false);
   function filtrar(cat) {
-    $$('button', filtrosProy).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === cat)));
+    filtrosProy.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === cat)));
+    catActual = cat; tope = PRIMEROS; recortar(false);
     let k = 0;
     tarjetas.forEach((t) => {
       const ver = cat === 'todos' || t.dataset.cat === cat;
